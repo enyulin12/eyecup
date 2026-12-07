@@ -47,8 +47,8 @@ h1,h2,h3,p{margin:0}
 .hi{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink);z-index:12;pointer-events:none}
 #app{position:absolute;inset:0}
 .nav{position:absolute;top:0;left:0;right:0;height:calc(var(--top) + 40px);padding-top:var(--top);display:grid;place-items:center;font-weight:600;z-index:6;
- background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border-bottom:1px solid var(--line);opacity:0;pointer-events:none;transition:opacity 200ms var(--std)}
-.nav.on{opacity:1}
+ background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border-bottom:1px solid var(--line);opacity:0;visibility:hidden;pointer-events:none;transition:opacity 200ms var(--std),visibility 0s 200ms}
+.nav.on{opacity:1;visibility:visible;transition:opacity 200ms var(--std)}
 .scr{position:absolute;inset:0;overflow-y:auto;padding:calc(var(--top) + 8px) 16px calc(var(--bot) + 104px);display:flex;flex-direction:column;gap:24px;font-variant-numeric:tabular-nums;scrollbar-width:none;overscroll-behavior:contain}
 .scr::-webkit-scrollbar{display:none}
 .flow{padding-bottom:calc(var(--bot) + 16px)}
@@ -173,7 +173,7 @@ h1,h2,h3,p{margin:0}
 @media(max-width:500px){
  body{background:var(--bg)}.wrap{padding:0;display:block}.panel{display:none}
  .stage{width:100vw;height:100dvh}.dev{position:fixed;inset:0;left:0;top:0;width:100vw;height:100dvh;transform:none;border-radius:0;box-shadow:none;
-  --top:max(env(safe-area-inset-top),12px);--bot:max(env(safe-area-inset-bottom),12px)}
+  --top:max(calc(env(safe-area-inset-top) + 24px),64px);--bot:max(env(safe-area-inset-bottom),12px)}
  .sb,.island,.hi{display:none}}
 </style>
 </head>
@@ -220,7 +220,7 @@ const key=d=>(d.getMonth()+1)+'/'+d.getDate();
 const feelOf=i=>i<2?2:i<6?1:i===12?1:0;
 const FEEL=['好多了','差不多','不舒服'];
 let ST;const fresh=()=>({now:485,taken:{},feel:null,justDone:null,snooze:10,rest:60,voice:true,big:false,calm:matchMedia('(prefers-reduced-motion: reduce)').matches,way:'both',sync:true,famSms:true});
-try{ST=Object.assign(fresh(),JSON.parse(localStorage.getItem('eyecup')||'{}'))}catch(e){ST=fresh()}
+try{ST=Object.assign(fresh(),JSON.parse(localStorage.getItem('eyecup')||'{}'))}catch(e){ST=fresh()}ST.justDone=null;
 const save=()=>{try{localStorage.setItem('eyecup',JSON.stringify(ST))}catch(e){}};
 const S={scr:'today',range:'w',sel:null,showTimes:false,left:60,timer:null};
 /* status of a dose at the demo time */
@@ -419,7 +419,9 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
  else if(a==='replay'){const il=$('#ill');il.classList.remove('play');void il.offsetWidth;il.classList.add('play');if(ST.calm)il.querySelectorAll('.mv').forEach(m=>m.style.animation='var(--an) 2.6s var(--std) 1 both')}
  else if(a==='restart')startRest();
  else if(a==='times'){S.showTimes=!S.showTimes;render(true)}
- else if(a==='time'){ST.now=+b.dataset.v;ST.justDone=null;save();if(S.scr.startsWith('step-')||['alert','done'].includes(S.scr))S.scr='today';render(true);toast('示範時間 '+fm(ST.now))}
+ else if(a==='time'){ST.now=+b.dataset.v;ST.justDone=null;
+  /* going back in time: doses not yet open at the new time become un-taken */
+  DOSE.forEach(x=>{if(ST.now<x.t-30)delete ST.taken[x.t]});save();if(S.scr.startsWith('step-')||['alert','done'].includes(S.scr))S.scr='today';render(true);toast('示範時間 '+fm(ST.now))}
  else if(a==='feel'){ST.feel=+b.dataset.v;save();render(true)}
  else if(a==='range'){S.range=b.dataset.v;S.sel=null;render(true)}
  else if(a==='bar'){const i=+b.dataset.v;S.sel=S.sel===i?null:i;render(true)}

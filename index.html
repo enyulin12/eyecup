@@ -28,11 +28,11 @@
 --wash-soft:linear-gradient(90deg,light-dark(#DDF0F8,#16323F),light-dark(#FFE9D6,#3A2A1A));
 --fs-lt:34px;--lh-lt:41px;--fs-t1:28px;--lh-t1:34px;--fs-t2:22px;--lh-t2:28px;--fs-b:17px;--lh-b:22px;--fs-s:15px;--lh-s:20px;--fs-hero:56px;
 --std:cubic-bezier(.2,0,0,1);--dec:cubic-bezier(.05,.7,.1,1);
---top:62px;--bot:34px;--s:1;--aura-op:.8;--mark-op:.24;
+--top:62px;--bot:34px;--s:1;--aura-op:.8;
 /* warning red (Apple systemRed): fill with black text 5.9:1; text colour light #C4261D 5.8:1 on white, dark #FF6961 on #1C1C1E */
 --red:#FF3B30;--tx-red:light-dark(#C4261D,#FF6961);--red-soft:light-dark(#FFE3E0,#3B1614)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--aura-op:.5;--mark-op:.3}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--aura-op:.5;--mark-op:.3}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--aura-op:.5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--aura-op:.5}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--wash);color:#000;font:var(--fs-b)/var(--lh-b) -apple-system,"PingFang TC","Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -133,7 +133,7 @@ h1,h2,h3,p{margin:0}
 .xl-l{display:flex;gap:var(--g,6px);padding-right:44px;margin-top:6px}.xl-l span{flex:1 1 0;min-width:0;text-align:center;font-size:13px;color:var(--muted);white-space:nowrap;overflow:visible}
 .feel{display:grid;gap:4px 0;align-items:center}
 .feel .lab{font-size:13px;color:var(--muted);white-space:nowrap}
-.feel .c{height:14px;display:grid;place-items:center}.feel .c i{width:min(10px,100%);aspect-ratio:1;border-radius:50%;background:var(--tx-blue)}
+.feel .c{height:14px;display:grid;place-items:center}.feel .c i{width:min(10px,100%);aspect-ratio:1;border-radius:50%;background:var(--blue)}
 .kv{display:flex;justify-content:space-between;gap:12px}.kv b{font-weight:600;text-align:right}
 /* care */
 .tip{display:flex;gap:12px;align-items:flex-start}.tip .n{width:32px;height:32px;border-radius:50%;background:var(--blue-soft);color:var(--tx-blue);font-weight:700;display:grid;place-items:center;flex:none}
@@ -157,7 +157,7 @@ h1,h2,h3,p{margin:0}
 .back{min-height:44px;padding:0 18px;border-radius:22px;background:var(--card);color:var(--ink);font-weight:600}
 .steph .back{background:var(--fill)}
 .steph .n{margin-left:auto;color:var(--muted);font-size:var(--fs-s)}
-.prog{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.prog i{height:6px;border-radius:3px;background:var(--line)}.prog i.on{background:var(--tx-blue)}
+.prog{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.prog i{height:6px;border-radius:3px;background:var(--line)}.prog i.on{background:var(--blue)}
 .ring{position:relative;width:200px;height:200px;margin:auto}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring b{position:absolute;inset:0;display:grid;place-items:center;align-content:center;font-size:44px;line-height:1;font-weight:700}
 .ring b small{font-size:var(--fs-s);font-weight:600;color:var(--muted);margin-top:6px}
@@ -194,10 +194,62 @@ h1,h2,h3,p{margin:0}
 .calm .aura i,.calm .aura svg{animation:none}
 @media(prefers-reduced-motion:reduce){.aura i,.aura svg{animation:none}}
 .scr>:not(.aura){position:relative}.aura~.hgrp .date{color:var(--ink)}
-/* logo, enlarged and cropped by the bottom-right corner */
-.mark{position:absolute;right:-30%;bottom:-7%;width:88%;opacity:var(--mark-op);pointer-events:none;user-select:none}
+/* living watercolour (WebGL): fills the whole screen behind the content; the CSS aura above is only the fallback */
+#wcv{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.gl .aura{display:none}
+.gl .scr>.foot,.gl .scr>.hgrp .date,.gl .sec>h2{color:var(--ink)}
+/* logo, enlarged and cropped by the bottom-right corner, as a white mark melted into the watercolour (like the brand film) */
+.mark{position:absolute;right:-30%;bottom:-6%;width:92%;pointer-events:none;user-select:none;
+ filter:brightness(0) invert(1);opacity:var(--mark-op);mix-blend-mode:soft-light}
+:root{--mark-op:.95}:root[data-theme=dark]{--mark-op:.32}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--mark-op:.32}}
+:root[data-theme=dark] .mark{mix-blend-mode:normal}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mark{mix-blend-mode:normal}}
 .dev:not(.tabscr) .mark{display:none}
-#toast{position:absolute;left:16px;right:16px;top:calc(var(--top) + 4px);background:#000;color:#fff;border-radius:16px;padding:14px 16px;text-align:center;font-weight:600;opacity:0;transform:translateY(-8px);transition:opacity 200ms var(--std),transform 200ms var(--std);pointer-events:none;z-index:10}
+/* Today header: title + demo chip on the left, settings with the vertical light/dark switch below it on the right */
+.tg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;margin-top:2px}
+.lcol{display:flex;flex-direction:column;gap:16px;min-width:0}
+.rcol{display:flex;flex-direction:column;gap:10px;align-items:center}
+.thm.v{flex-direction:column;width:44px;height:auto;border-radius:22px}
+.thm.v button{width:40px;height:42px}
+/* ---------- LIQUID GLASS (display-only surfaces: progress, status, mission). Things you tap stay white rounded cards. ---------- */
+:root{--glass:light-dark(rgba(255,255,255,.58),rgba(30,30,34,.55));--glass-rim:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.30));
+ --glass-edge:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.14));--glass-shadow:light-dark(rgba(24,78,120,.16),rgba(0,0,0,.45));
+ --liquid:linear-gradient(90deg,#2AADF1 0%,#66B8DE 34%,#F9CBB1 68%,#FFAD66 86%,#F97B32 100%)}
+.glass{position:relative;background:var(--glass);backdrop-filter:blur(24px) saturate(1.9);-webkit-backdrop-filter:blur(24px) saturate(1.9);
+ box-shadow:inset 0 1.5px 0 var(--glass-rim),inset 0 0 0 1px var(--glass-edge),inset 0 -10px 24px -14px rgba(255,255,255,.35),0 12px 32px -8px var(--glass-shadow);isolation:isolate}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+ background:radial-gradient(120% 60% at 10% 0%,rgba(255,255,255,.55),transparent 55%),radial-gradient(80% 50% at 100% 100%,rgba(255,173,102,.14),transparent 60%)}
+:root[data-theme=dark] .glass::before{opacity:.35}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .glass::before{opacity:.35}}
+/* progress: a glass capsule holding ONE thin single-colour line (no gradient on small elements) */
+.wcbar{position:relative;height:30px;border-radius:15px;padding:0 15px;display:flex;align-items:center;background:var(--glass);backdrop-filter:blur(18px) saturate(1.9);-webkit-backdrop-filter:blur(18px) saturate(1.9);
+ box-shadow:inset 0 1.5px 0 var(--glass-rim),inset 0 0 0 1px var(--glass-edge),0 8px 20px -10px var(--glass-shadow)}
+.wcbar>b{position:relative;flex:1;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.wcbar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--blue);transition:width 800ms var(--dec)}
+.wcbar s{position:absolute;top:50%;width:2px;height:12px;margin:-6px 0 0 -1px;border-radius:1px;background:color-mix(in srgb,var(--ink) 22%,transparent)}/* mission complete: glass card + liquid-glass orb */
+.mission{flex-direction:row;flex-wrap:wrap;align-items:center;gap:16px;background:var(--glass)}
+.mission .mtx{flex:1;min-width:150px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.mission .t1{font-size:26px;line-height:32px}
+.mission .note{flex-basis:100%}
+.orb{position:relative;width:96px;height:96px;flex:none;border-radius:50%;animation:bloom 900ms var(--dec) both;
+ background:radial-gradient(circle at 50% 120%,rgba(249,123,50,.9),transparent 62%),radial-gradient(circle at 20% 15%,#9AD6F3,transparent 60%),linear-gradient(160deg,#2AADF1,#66B8DE 45%,#F9CBB1 75%,#FFAD66);
+ box-shadow:inset 0 2px 1px rgba(255,255,255,.95),inset 0 -10px 18px rgba(170,70,10,.30),inset 0 0 0 1.5px rgba(255,255,255,.55),0 14px 28px -6px rgba(42,173,241,.5),0 6px 18px -6px rgba(249,123,50,.45)}
+.orb::before{content:"";position:absolute;left:16%;right:16%;top:6%;height:40%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,0))}
+.orb::after{content:"";position:absolute;inset:-7px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--glass-edge),inset 0 1.5px 0 var(--glass-rim);background:rgba(255,255,255,.10);z-index:-1;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.orb svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 2px rgba(0,60,110,.35))}
+.orb.lg{width:120px;height:120px;margin:24px auto 0}
+@keyframes bloom{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.calm .orb{animation:none}
+/* 紀錄 chart: thin single-colour capsules on a faint full-height track */
+.chart .bar::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:min(12px,72%);transform:translateX(-50%);border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.chart .bar i{position:relative;width:min(12px,72%);border-radius:99px;background:var(--blue)}
+.chart .bar.m i{background:var(--orange)}
+.chart .bar.n i{background:var(--line)}.chart .bar.n::before{display:none}
+.chart .bar.sel i{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.chart{border-bottom:0}
+/* 6-step progress: single colour */
+.prog i{height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent)}.prog i.on{background:var(--blue)}#toast{position:absolute;left:16px;right:16px;top:calc(var(--top) + 4px);background:#000;color:#fff;border-radius:16px;padding:14px 16px;text-align:center;font-weight:600;opacity:0;transform:translateY(-8px);transition:opacity 200ms var(--std),transform 200ms var(--std);pointer-events:none;z-index:10}
 #toast.on{opacity:1;transform:none}
 .big{--fs-lt:44px;--lh-lt:52px;--fs-t1:36px;--lh-t1:42px;--fs-t2:30px;--lh-t2:36px;--fs-b:28px;--lh-b:34px;--fs-s:24px;--lh-s:30px;--fs-hero:72px;font-size:var(--fs-b);line-height:var(--lh-b)}
 .big .duo,.big .opts{grid-template-columns:1fr}.big .tl{grid-template-columns:repeat(2,1fr)}.big .banner{flex-wrap:wrap}
@@ -220,7 +272,16 @@ h1,h2,h3,p{margin:0}
   <div class="dev" id="dev">
    <div class="island"></div>
    <div class="sb"><span id="clock">08:05</span><svg viewBox="0 0 70 13" aria-hidden="true"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="8" rx="1"/><rect x="10" y="2" width="3" height="11" rx="1"/><rect x="15" y="0" width="3" height="13" rx="1"/><path d="M30 4a11 11 0 0 1 15 0l-2 2a8 8 0 0 0-11 0zM34 8a5 5 0 0 1 7 0l-3.5 4z"/><rect x="48" y="1" width="20" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="50" y="3" width="14" height="7" rx="1.5"/></svg></div>
+   <canvas id="wcv" aria-hidden="true"></canvas>
    <img class="mark" src="logo.png" alt="" aria-hidden="true">
+   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+     <filter id="wc" x="-5%" y="-40%" width="110%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".045 .12" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="6" xChannelSelector="R" yChannelSelector="G"/></filter>
+     <filter id="wcb" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="3"/><feDisplacementMap in="SourceGraphic" scale="14" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="1.2"/></filter>
+     <linearGradient id="wcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2AADF1"/><stop offset=".35" stop-color="#66B8DE"/><stop offset=".65" stop-color="#F9CBB1"/><stop offset="1" stop-color="#FFAD66"/></linearGradient>
+     <radialGradient id="wcr"><stop offset="0" stop-color="#FFE7D1" stop-opacity=".9"/><stop offset=".6" stop-color="#CFE8F5" stop-opacity=".7"/><stop offset="1" stop-color="#66B8DE" stop-opacity=".15"/></radialGradient>
+    </defs>
+   </svg>
    <div class="nav" id="nav" aria-hidden="true"></div>
    <main id="app"></main>
    <nav id="tabs" aria-label="主要頁面"></nav>
@@ -308,8 +369,13 @@ const effTheme=()=>ST.theme!=='auto'?ST.theme:(matchMedia('(prefers-color-scheme
 function applyTheme(){const r=document.documentElement;if(ST.theme==='auto')delete r.dataset.theme;else r.dataset.theme=ST.theme;
  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=effTheme()==='dark'?'#000000':'#F0F6F8';
  document.querySelectorAll('#pthm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===effTheme()))}
-const thm=()=>{const e=effTheme();return `<div class="thm" role="group" aria-label="外觀"><button data-act="theme" data-v="light" aria-pressed="${e==='light'}" aria-label="淺色模式">${IC.sun}</button><button data-act="theme" data-v="dark" aria-pressed="${e==='dark'}" aria-label="深色模式">${IC.moon}</button></div>`};
-const head=(date,title,extra='')=>`<div class="hgrp"><p class="date">${date}</p><div class="head"><h1 class="lt">${title}</h1><div class="hbtn">${thm()}${extra}</div></div></div>`;
+/* liquid-glass progress: brand liquid fills one quarter of the glass tube per dose */
+const wcbar=n=>`<div class="wcbar" role="progressbar" aria-label="今天點藥進度" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${n}"><b><i style="width:${n/4*100}%"></i>${[1,2,3].map(k=>`<s style="left:${k*25}%"></s>`).join('')}</b></div>`;
+/* "mission complete" badge: liquid-glass orb + white check */
+const ORB=(lg)=>`<div class="orb${lg?' lg':''}" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M31 51l13 13 26-28" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="80" style="animation:draw 600ms 350ms var(--dec) both"/></svg></div>`;
+const BADGE=ORB();
+const thm=v=>{const e=effTheme();return `<div class="thm${v?' v':''}" role="group" aria-label="外觀"><button data-act="theme" data-v="light" aria-pressed="${e==='light'}" aria-label="淺色模式">${IC.sun}</button><button data-act="theme" data-v="dark" aria-pressed="${e==='dark'}" aria-label="深色模式">${IC.moon}</button></div>`};
+const head=(date,title)=>`<div class="hgrp"><p class="date">${date}</p><div class="head"><h1 class="lt">${title}</h1></div></div>`;
 const cur=()=>focus()||upcoming()||DOSE[1];
 const STEPS=d=>[
  {h:'先確認是這一瓶',b:`拿出${CAP[d][0]}的「${d}」。看瓶身上的藥名，確定了再開始。`,ill:'s1'},
@@ -328,21 +394,26 @@ function vToday(){const f=focus(),u=upcoming(),jd=ST.justDone!=null?DOSE.find(x=
   <button class="btn pri xl" data-act="take">✓ 我點好了</button>
   <div class="duo"><button class="btn sec2" data-act="snooze">${ST.snooze} 分鐘後提醒</button><button class="btn sec2" data-act="guide">帶我一步一步點</button></div></div>`}
  else if(u){const wait=u.t-ST.now;
-  hero=`<div class="card hero"><div class="top"><span class="pill p-next">下一次</span><span class="sub">還有 ${ago(wait)}</span></div>
+  hero=`<div class="card hero glass"><div class="top"><span class="pill p-next">下一次</span><span class="sub">還有 ${ago(wait)}</span></div>
   <p class="when">${fm(u.t)}</p>${drugRow(u.d)}
   <p class="note">右眼 1 滴。${fm(u.t-5)} ${way()}提醒你。</p></div>`}
- else hero=`<div class="card hero"><div class="top"><span class="pill p-next">今天都點完了</span></div><p class="t1">明天 08:00 抗生素</p><p class="note">今天 ${takenN()} / 4 次。明天 07:55 ${way()}提醒你。</p></div>`;
- const ban=jd?`<div class="banner" role="status"><span class="ck">✓</span><p><b>${fm(jd.t)} ${jd.d} 已記錄</b><br><span class="sub">${u?'下一次 '+fm(u.t)+'，'+fm(u.t-5)+' '+way()+'提醒你':'今天都點完了'}</span></p><button data-act="undo">按錯了</button></div>`:'';
+ else if(takenN()===4)hero=`<div class="card hero mission glass">${BADGE}
+  <div class="mtx"><p class="pill p-next">今天的任務完成了</p><p class="t1">4 / 4 都點好了</p><p class="sub">照著步驟點，眼睛恢復得更穩。好好休息。</p></div>
+  <p class="note">明天 08:00 抗生素。07:55 ${way()}提醒你。</p></div>`;
+ else hero=`<div class="card hero glass"><div class="top"><span class="pill p-next">今天結束了</span></div><p class="t1">明天 08:00 抗生素</p><p class="note">今天 ${takenN()} / 4 次。明天 07:55 ${way()}提醒你。</p></div>`;
+ const ban=jd?`<div class="banner glass" role="status"><span class="ck">✓</span><p><b>${fm(jd.t)} ${jd.d} 已記錄</b><br><span class="sub">${u?'下一次 '+fm(u.t)+'，'+fm(u.t-5)+' '+way()+'提醒你':'今天都點完了'}</span></p><button data-act="undo">按錯了</button></div>`:'';
  const tl=DOSE.map(x=>{const s=st(x),k=s==='done'?'d':s==='late'?'l':s==='missed'?'m':'f',isNow=f&&f.t===x.t;
   return `<div class="${k}${isNow?' now':''}"><b>${fm(x.t)}</b><i aria-hidden="true">${k==='d'?'✓':k==='m'||k==='l'?'！':''}</i><span>${s==='done'?'已點':s==='due'?'現在':s==='late'?'晚了':s==='missed'?'漏點':'稍後'}</span></div>`}).join('');
  const feel=`<div class="card"><div class="chead">眼睛感覺<span class="tm">每天按一下就好</span></div><p class="t2">今天眼睛感覺如何？</p>
   <div class="opts">${FEEL.map((x,i)=>`<button data-act="feel" data-v="${i}" aria-pressed="${ST.feel===i}">${x}</button>`).join('')}</div>
   ${ST.feel===2?`<div class="card warn" style="padding:14px"><p class="hd">！如果有下面情況，請馬上聯絡醫院</p><p class="sub" style="color:var(--ink)">視力突然變差、眼睛痛、看到閃光或像黑幕遮住。</p><button class="btn pri" data-act="callhosp">打電話給醫院眼科</button></div>`:ST.feel!=null?'<p class="note">已記錄，會畫在「紀錄」的眼睛感覺圖上。</p>':''}</div>`;
- return `${head(`12 月 7 日 星期一 · 右眼術後第 ${POSTOP} 天`,'今天',`<button class="gear" data-go="settings" aria-label="設定">${IC.gear}</button>`)}
- <div><button class="chip" data-act="times" aria-expanded="${S.showTimes}">示範時間 ${fm(ST.now)} ${S.showTimes?'▴':'▾'}</button>
-  ${S.showTimes?`<div class="demo" style="margin-top:8px">${TIMES.map(t=>`<button data-act="time" data-v="${t[1]}" aria-pressed="${ST.now===t[1]}">${t[0]}</button>`).join('')}</div>`:''}</div>
+ return `<div class="hgrp"><p class="date">12 月 7 日 星期一 · 右眼術後第 ${POSTOP} 天</p>
+ <div class="tg"><div class="lcol"><h1 class="lt">今天</h1>
+  <div><button class="chip" data-act="times" aria-expanded="${S.showTimes}">示範時間 ${fm(ST.now)} ${S.showTimes?'▴':'▾'}</button>
+  ${S.showTimes?`<div class="demo" style="margin-top:8px">${TIMES.map(t=>`<button data-act="time" data-v="${t[1]}" aria-pressed="${ST.now===t[1]}">${t[0]}</button>`).join('')}</div>`:''}</div></div>
+  <div class="rcol"><button class="gear" data-go="settings" aria-label="設定">${IC.gear}</button>${thm(true)}</div></div></div>
  ${ban}${hero}
- <div class="sec"><h2>今天 ${takenN()} / 4 次</h2><div class="tl">${tl}</div></div>
+ <div class="sec"><h2>今天 ${takenN()} / 4 次</h2>${wcbar(takenN())}<div class="tl">${tl}</div></div>
  ${feel}`}
 function vLog(){const b=buckets(),R=S.range,sel=S.sel!=null&&b[S.sel]?b[S.sel]:null;
  const data=b.filter(x=>!x.pre),tk=data.reduce((a,x)=>a+x.tk,0),tot=data.reduce((a,x)=>a+x.tot,0),ms=tot-tk;
@@ -400,7 +471,7 @@ function vFamily(){const f=focus(),late=f?ST.now-f.t:0;
   :`<div class="card"><p class="t2">${fm(f.t)} 該點了</p><p class="sub">奶奶點好後，這裡會變成 ✓。</p><button class="btn sec2" data-act="nudge">提醒奶奶點藥</button></div>`)
   :`<div class="card"><p class="t2">✓ 目前都有按時點</p><p class="sub">${upcoming()?'下一次 '+fm(upcoming().t)+' '+upcoming().d:'今天都點完了'}</p></div>`;
  return `${head('家人手機上看到的畫面','奶奶')}
- <div class="card"><div class="chead">今天<span class="tm">${fm(ST.now)} 更新</span></div><div class="tl">${tl}</div>
+ <div class="card glass"><div class="chead">今天 ${takenN()} / 4 次<span class="tm">${fm(ST.now)} 更新</span></div>${wcbar(takenN())}<div class="tl">${tl}</div>
   <p class="sub">眼睛感覺：${ST.feel!=null?'「'+FEEL[ST.feel]+'」':'今天還沒填'}</p></div>
  ${alertCard}
  <div class="list"><button class="row sw" role="switch" data-act="sw" data-k="famSms" aria-checked="${ST.famSms}"><span>晚 30 分鐘沒點，傳簡訊給我</span><span class="tr"></span></button></div>
@@ -433,10 +504,10 @@ function vStep(i){const n=cur(),s=STEPS(n.d)[i-1];
   <div class="duo"><button class="btn sec2" data-act="${i===1?'quit':'prev'}">${i===1?'稍後再點':'上一步'}</button>${i===5?'<button class="btn sec2" data-act="restart">重新倒數</button>':`<button class="btn sec2" data-act="replay">${ST.calm?'播放動畫':'再看一次'}</button>`}</div>
   <button class="btn sec2" data-act="speak">再聽一次</button></div>`}
 function vDone(){const jd=DOSE.find(x=>x.t===ST.justDone)||cur(),u=upcoming();
- return `<div style="margin:24px auto 0;width:120px;height:120px"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#66B8DE"/><path d="M36 62l16 16 32-34" fill="none" stroke="#000" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="90" style="animation:draw 500ms var(--dec) both"/></svg></div>
+ return `${ORB(true)}
  <div style="text-align:center"><h1 class="lt">點好了</h1><p class="sub" style="margin-top:4px">已記錄 ${fm(jd.t)} ${jd.d}（右眼）</p></div>
  <div class="card"><div class="chead">下一次<span class="tm">${u?fm(u.t):'明天 08:00'}</span></div><p class="t2">${u?u.d+'，'+CAP[u.d][0]:'抗生素，米色瓶蓋'}</p><p class="note">${u?fm(u.t-5):'07:55'} ${way()}提醒你。</p></div>
- <div class="card"><div class="chead">今天</div><p><span class="t1">${takenN()} / 4</span> <span class="sub">次已點</span></p></div>
+ <div class="card glass"><div class="chead">今天</div><p><span class="t1">${takenN()} / 4</span> <span class="sub">次已點${takenN()===4?'，今天的任務完成了':''}</span></p>${wcbar(takenN())}</div>
  <div style="margin-top:auto"><button class="btn pri" style="width:100%" data-go="today">回到今天</button></div>`}
 const TABS=[['today','今天'],['log','紀錄'],['care','護眼'],['family','家人']];
 const TITLE={today:'今天',log:'紀錄',care:'護眼',family:'奶奶',settings:'設定',report:'回診報告'};
@@ -444,7 +515,7 @@ function render(keepScroll){const sc=S.scr,flow=!TABS.some(t=>t[0]===sc);const o
  dev.classList.toggle('big',ST.big);dev.classList.toggle('calm',ST.calm);$('#clock').textContent=fm(ST.now);
  let html;if(sc==='alert')html=vAlert();else if(sc.startsWith('step-'))html=vStep(+sc.slice(5));else if(sc==='done')html=vDone();
  else html={today:vToday,log:vLog,care:vCare,family:vFamily,settings:vSettings,report:vReport}[sc]();
- dev.classList.toggle('tabscr',!flow);
+ dev.classList.toggle('tabscr',!flow);if(WC)WC.sync(effTheme()==='dark',ST.calm||reduceMo.matches);
  app.innerHTML=`<section class="scr ${flow?'flow ':''}${sc==='alert'?'alert pop':keepScroll?'':'enter'}">${flow?'':AURA}${html}</section>`;
  const s=app.querySelector('.scr');s.scrollTop=y;nav.textContent=TITLE[sc]||'';nav.classList.toggle('on',y>44&&!!TITLE[sc]);
  tabs.hidden=flow;tabs.innerHTML=TABS.map(t=>`<button data-go="${t[0]}"${t[0]===sc?' aria-current="page"':''}>${IC[t[0]]}${t[1]}</button>`).join('');
@@ -485,6 +556,53 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
  else if(a==='seg'){const v=b.dataset.v;ST[b.dataset.k]=isNaN(v)?v:+v;save();applyTheme();render(true)}
  else if(a==='theme'){ST.theme=b.dataset.v;save();applyTheme();render(true)}
  else if(a==='sw'){ST[b.dataset.k]=!ST[b.dataset.k];save();render(true)}});
+/* ---------- living watercolour (WebGL) ----------
+   Domain-warped noise mapped onto the brand ramp: gradient blue #2AADF1 → 照護藍 #66B8DE → care-blue tint #B2DBEE → lilac #E9D6EC
+   → peach #F9CBB1 → 陪伴橘 #FFAD66 → gradient orange #F97B32. Blue sits top-left, orange top-right and bottom-left (as in the brand film),
+   two white light lines sway, and a soft veil of the page colour calms the middle so text stays readable. */
+const WC=(()=>{const cv=$('#wcv');let gl=null;
+ try{gl=cv.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:true})}catch(e){}
+ if(!gl)return null;
+ const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+ const FS=`precision mediump float;uniform vec2 R;uniform float T,D;uniform vec3 BG;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),u.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),u.x),u.y);}
+float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<5;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}
+vec3 C(float r,float g,float b){return vec3(r,g,b)/255.;}
+vec3 ramp(float x){x=clamp(x,0.,1.);
+ vec3 c0=C(42.,173.,241.),c1=C(102.,184.,222.),c2=C(178.,219.,238.),c3=C(233.,214.,236.),c4=C(249.,203.,177.),c5=C(255.,173.,102.),c6=C(249.,123.,50.);
+ if(x<.14)return mix(c0,c1,x/.14);if(x<.36)return mix(c1,c2,(x-.14)/.22);if(x<.46)return mix(c2,c3,(x-.36)/.1);
+ if(x<.58)return mix(c3,c4,(x-.46)/.12);if(x<.84)return mix(c4,c5,(x-.58)/.26);return mix(c5,c6,(x-.84)/.16);}
+void main(){vec2 uv=gl_FragCoord.xy/R;uv.y=1.-uv.y;vec2 p=vec2(uv.x*R.x/R.y,uv.y)*1.9;float t=T*.09;
+ vec2 q=vec2(fbm(p+vec2(0.,t)),fbm(p+vec2(5.2,1.3)-t*.8));
+ vec2 r=vec2(fbm(p+3.2*q+vec2(1.7,9.2)+t*1.3),fbm(p+3.2*q+vec2(8.3,2.8)-t*1.1));
+ float f=fbm(p+3.*r);
+ float x=.42+.5*exp(-2.6*length(uv-vec2(1.05,-.05)))+.42*exp(-3.*length(uv-vec2(-.05,1.02)))-.45*exp(-2.6*length(uv-vec2(-.05,-.05)))-.22*exp(-3.*length(uv-vec2(1.,.85)));
+ x+=(f-.5)*1.15+(r.x-.5)*.45+.022*sin(f*38.+t*3.);
+ vec3 col=ramp(x)+.05*(fbm(p*6.+r*2.)-.5);
+ float l1=.27+.05*sin(uv.x*3.+T*.4)+.02*sin(uv.x*8.-T*.25)-.1*uv.x;
+ float l2=.83-.07*uv.x+.04*sin(uv.x*2.6-T*.3);
+ float w=1.3/R.y;
+ float L=.85*smoothstep(2.*w,0.,abs(uv.y-l1))+.65*smoothstep(2.*w,0.,abs(uv.y-l2))+.35*smoothstep(2.*w,0.,abs(uv.y-l2-.03-.01*sin(uv.x*5.+T*.5)));
+ float v=.30*smoothstep(.18,.5,uv.y)*(1.-.8*smoothstep(.62,.95,uv.y*.55+uv.x*.55));
+ if(D>.5){col*=.5;col=mix(col,BG,v+.08);col+=L*vec3(.5);}else{col=mix(col,BG,v);col=mix(col,vec3(1.),L);}
+ gl_FragColor=vec4(col,1.);}`;
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return gl.getShaderParameter(o,gl.COMPILE_STATUS)?o:null};
+ const v=sh(gl.VERTEX_SHADER,VS),f=sh(gl.FRAGMENT_SHADER,FS);if(!v||!f)return null;
+ const pr=gl.createProgram();gl.attachShader(pr,v);gl.attachShader(pr,f);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;
+ gl.useProgram(pr);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+ const uR=gl.getUniformLocation(pr,'R'),uT=gl.getUniformLocation(pr,'T'),uD=gl.getUniformLocation(pr,'D'),uB=gl.getUniformLocation(pr,'BG');
+ let dark=false,calm=false,raf=0,last=0;const t0=performance.now(),SC=.5;
+ function draw(t){const w=Math.max(1,Math.round(cv.clientWidth*SC)),hh=Math.max(1,Math.round(cv.clientHeight*SC));
+  if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh;gl.viewport(0,0,w,hh)}
+  gl.uniform2f(uR,w,hh);gl.uniform1f(uT,t);gl.uniform1f(uD,dark?1:0);gl.uniform3f(uB,...(dark?[0,0,0]:[240/255,246/255,248/255]));gl.drawArrays(gl.TRIANGLES,0,3)}
+ function loop(now){raf=0;if(calm||document.hidden)return;if(now-last>33){last=now;draw((now-t0)/1000)}raf=requestAnimationFrame(loop)}
+ const kick=()=>{if(!raf&&!calm&&!document.hidden)raf=requestAnimationFrame(loop)};
+ document.addEventListener('visibilitychange',kick);addEventListener('resize',()=>draw((performance.now()-t0)/1000));
+ return{sync(d,c){dark=d;calm=c;draw(calm?14:(performance.now()-t0)/1000);kick()}}})();
+if(WC)dev.classList.add('gl');
+const reduceMo=matchMedia('(prefers-reduced-motion: reduce)');
 $('#ptimes').innerHTML=TIMES.map(t=>`<button data-act="time" data-v="${t[1]}">${t[0]}</button>`).join('');
 function fit(){const s=innerWidth<=500?1:Math.min(1,(innerHeight-48)/894,(innerWidth-48)/422);document.documentElement.style.setProperty('--s',s)}
 addEventListener('resize',fit);fit();

@@ -48,9 +48,13 @@ h1,h2,h3,p{margin:0}
 .dev:has(.alert) .sb{color:#000}
 .hi{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink);z-index:12;pointer-events:none}
 #app{position:absolute;inset:0}
-.nav{position:absolute;top:0;left:0;right:0;height:calc(var(--top) + 40px);padding-top:var(--top);display:grid;place-items:center;font-weight:600;z-index:6;
- background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border-bottom:1px solid var(--line);opacity:0;visibility:hidden;pointer-events:none;transition:opacity 200ms var(--std),visibility 0s 200ms}
-.nav.on{opacity:1;visibility:visible;transition:opacity 200ms var(--std)}
+/* compact title when scrolled: a Liquid Glass sheet hanging from the top (rounded bottom, light rim, soft shadow) instead of a flat bar with a hairline */
+.nav{position:absolute;top:0;left:0;right:0;height:calc(var(--top) + 44px);padding-top:var(--top);display:grid;place-items:center;font-weight:700;z-index:6;
+ border-radius:0 0 30px 30px;background:var(--glass);background-image:radial-gradient(120% 150% at 12% 0%,rgba(255,255,255,.45),transparent 60%),radial-gradient(70% 120% at 100% 100%,rgba(255,173,102,.12),transparent 65%);
+ backdrop-filter:blur(24px) saturate(1.9);-webkit-backdrop-filter:blur(24px) saturate(1.9);
+ box-shadow:inset 0 -1.5px 0 var(--glass-rim),inset 0 0 0 1px var(--glass-edge),inset 0 -16px 24px -18px rgba(255,255,255,.7),0 14px 30px -14px var(--glass-shadow);
+ opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-10px);transition:opacity 200ms var(--std),transform 280ms var(--dec),visibility 0s 280ms}
+.nav.on{opacity:1;visibility:visible;transform:none;transition:opacity 200ms var(--std),transform 280ms var(--dec)}
 .scr{position:absolute;inset:0;overflow-y:auto;padding:calc(var(--top) + 8px) 16px calc(var(--bot) + 104px);display:flex;flex-direction:column;gap:24px;font-variant-numeric:tabular-nums;scrollbar-width:none;overscroll-behavior:contain}
 .scr::-webkit-scrollbar{display:none}.scr>*{flex-shrink:0}
 .flow{padding-bottom:calc(var(--bot) + 16px)}
@@ -155,7 +159,8 @@ h1,h2,h3,p{margin:0}
 .mv{transform-box:fill-box;transform-origin:center}
 .steph{display:flex;align-items:center;gap:8px}
 .back{min-height:44px;padding:0 18px;border-radius:22px;background:var(--card);color:var(--ink);font-weight:600}
-.steph .back{background:var(--fill)}
+.steph .back{background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.08)}/* 返回／結束: white capsule so it reads on the watercolour */
+.wi{display:flex;align-items:center;gap:8px}.wi svg{width:24px;height:24px;flex:none;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .steph .n{margin-left:auto;color:var(--muted);font-size:var(--fs-s)}
 .prog{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.prog i{height:6px;border-radius:3px;background:var(--line)}.prog i.on{background:var(--blue)}
 .ring{position:relative;width:200px;height:200px;margin:auto}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -212,8 +217,16 @@ h1,h2,h3,p{margin:0}
 .ttl{display:flex;flex-direction:column;gap:2px;margin-top:6px}
 .ttl .date{font-size:15px;line-height:20px;font-weight:600;letter-spacing:.2px;color:var(--ink);opacity:.78}
 .ttl .lt{font-size:var(--fs-lt);line-height:var(--lh-lt);font-weight:800;letter-spacing:.5px}
-.ttl .po{display:flex;align-items:center;gap:8px;font-size:17px;line-height:22px;font-weight:600;margin-top:4px}
-.ttl .po span{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:13px;background:var(--blue);color:#000;font-size:14px;font-weight:700}
+/* post-op status: one Liquid Glass capsule (display-only) so it stays readable on the watercolour; big day number like a date app */
+.poc{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 20px 10px 10px;border-radius:32px;margin-top:-8px}
+.poc .pe{width:44px;height:44px;border-radius:50%;background:var(--blue);display:grid;place-items:center;flex:none}
+.poc .pe svg{width:24px;height:24px;stroke:#000;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.poc .pt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.poc .pt b{font-size:17px;line-height:22px;font-weight:700}
+.poc .pt small{font-size:13px;line-height:16px;font-weight:600;color:var(--muted)}
+.poc .pd{margin-left:auto;display:flex;align-items:baseline;gap:4px;font-size:15px;font-weight:600;white-space:nowrap}
+.poc .pd b{font-size:30px;line-height:1;font-weight:800;letter-spacing:-.5px}
+.big .poc .pt b{font-size:var(--fs-b);line-height:var(--lh-b)}.big .poc .pt small,.big .poc .pd{font-size:var(--fs-s)}.big .poc .pd b{font-size:40px}
 .lcol{display:flex;flex-direction:column;gap:16px;min-width:0}
 .rcol{display:flex;flex-direction:column;gap:10px;align-items:center}
 .thm.v{flex-direction:column;width:44px;height:auto;border-radius:22px}
@@ -289,6 +302,18 @@ h1,h2,h3,p{margin:0}
 .cal-g .fut{opacity:.55}
 .cal-g small{font-size:11px;line-height:12px;font-weight:600;color:var(--muted)}
 .cal-g .sel .dn{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+/* months stacked vertically, one month per snap page; swipe up/down to change month. The month not in view fades and drops its circles. */
+.calsc{--mh:424px;position:relative;height:var(--mh);overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+.calsc::-webkit-scrollbar{display:none}
+.mon{height:var(--mh);scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;transition:opacity 300ms var(--std)}
+.mon .mt{display:flex;align-items:baseline;gap:8px;font-size:20px;line-height:26px;font-weight:700;padding:0 4px}
+.mon .mt small{font-size:13px;font-weight:600;color:var(--muted)}
+.mon:not(.act){opacity:.28}
+.mon:not(.act) .dn{background:none!important;box-shadow:none!important;outline:0!important}
+.mon:not(.act) .ms::after{display:none}
+.cal-pg{display:flex;justify-content:center;gap:6px;margin-top:6px}.cal-pg i{width:6px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 18%,transparent);transition:height 200ms var(--std)}
+.cal-pg i.on{height:14px;background:var(--ink)}
+.calm .mon{transition:none}
 .lgd{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin-top:10px}
 .lgd i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
 /* 紀錄 > 整個療程: one row per post-op week */
@@ -389,8 +414,8 @@ function days(from,to){const a=[];for(let t=+from;t<=+to;t+=DAY){const d=new Dat
 /* chart buckets for each range */
 function buckets(){const R=S.range,rec=x=>({d:x.d,name:key(x.d)+'（'+WK[x.d.getDay()]+'）',tk:x.r?x.r.tk:0,tot:x.r?x.r.tot:0,miss:x.r?x.r.miss.length:0,missT:x.r?x.r.miss:[],feel:x.r?x.r.feel:null,pre:!x.r||!x.r.tot});
  if(R==='w')return days(new Date(+TODAY-6*DAY),TODAY).map(x=>({...rec(x),lab:`${WK[x.d.getDay()]}<small>${x.d.getMonth()+1}/${x.d.getDate()}</small>`}));
- if(R==='m'){/* calendar: Monday of the surgery week to the Sunday of this week */
-  const s=new Date(+SURG-((SURG.getDay()+6)%7)*DAY),e=new Date(+TODAY+(6-(TODAY.getDay()+6)%7)*DAY);
+ if(R==='m'){/* calendar: whole months, from the 1st of the surgery month to the last day of this month */
+  const s=new Date(SURG.getFullYear(),SURG.getMonth(),1),e=new Date(TODAY.getFullYear(),TODAY.getMonth()+1,0);
   return days(s,e).map(x=>({...rec(x),fut:x.d>TODAY,surg:+x.d===+SURG,today:+x.d===+TODAY}))}
  /* c = the whole course, one row per post-op week */
  const out=[];for(let k=0;;k++){const s=new Date(+START+k*7*DAY);if(s>TODAY)break;const e=new Date(Math.min(+s+6*DAY,+TODAY));
@@ -409,7 +434,8 @@ const IC={
  today:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="4"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>',
  log:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
  care:'<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
- family:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>'};
+ family:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>',
+ warn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.9 18.5A2 2 0 0 0 3.6 21.5h16.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.6h.01"/></svg>'};
 const ILL={
  s1:'<g class="mv" style="--an:wig"><rect class="w k" x="130" y="58" width="40" height="92" rx="9"/><rect x="138" y="34" width="24" height="26" rx="5" fill="#CAP" class="k"/><rect x="134" y="88" width="32" height="30" rx="4" fill="#CAP" opacity=".55"/></g>',
  s2:'<g><path class="k" d="M132 128C116 142 104 152 92 168M168 128c16 14 28 24 40 40"/><ellipse cx="90" cy="170" rx="16" ry="6" fill="#66B8DE" class="k"/><ellipse cx="210" cy="170" rx="16" ry="6" fill="#66B8DE" class="k"/><rect x="124" y="98" width="52" height="34" rx="12" fill="#66B8DE" class="k"/></g><g class="mv" style="--an:push"><rect class="w k" x="134" y="22" width="32" height="70" rx="8"/><path class="w k" d="M142 92h16l-8 12z"/></g>',
@@ -437,7 +463,7 @@ const STEPS=d=>[
  {h:'先確認是這一瓶',b:`拿出${CAP[d][0]}的「${d}」。看瓶身上的藥名，確定了再開始。`,ill:'s1'},
  {h:'洗手，把藥瓶推進點藥器',b:'用肥皂洗手。打開瓶蓋，瓶口朝下，從上方推到卡住為止。',ill:'s2'},
  {h:'躺下，放到右眼上',b:'上墊靠在眉毛下面，下墊靠在臉頰骨上。眼睛往上看。',ill:'s3'},
- {h:'輕輕往下壓，擠一滴',b:'兩支腳會撐開眼皮。捏瓶身，擠一滴就好。',ill:'s4'},
+ {h:'輕輕往下壓，擠一滴',b:'上墊和下墊會輕輕撐開眼皮。捏瓶身，擠一滴就好。',ill:'s4'},
  {h:'閉上眼睛，休息一下',b:'不要揉眼睛。休息時間依醫師指示。'},
  {h:'取下點藥器，蓋回瓶蓋',b:'點好了就按「完成」，App 會幫你記下來。',ill:'s6'}];
 /* ---------- views ---------- */
@@ -462,12 +488,13 @@ function vToday(){const f=focus(),u=upcoming(),jd=ST.justDone!=null?DOSE.find(x=
   return `<div class="${k}${isNow?' now':''}"><b>${fm(x.t)}</b><i aria-hidden="true">${k==='d'?'✓':k==='m'||k==='l'?'！':''}</i><span>${s==='done'?'已點':s==='due'?'現在':s==='late'?'晚了':s==='missed'?'漏點':'稍後'}</span></div>`}).join('');
  const feel=`<div class="card"><div class="chead">眼睛感覺<span class="tm">每天按一下就好</span></div><p class="t2">今天眼睛感覺如何？</p>
   <div class="opts">${FEEL.map((x,i)=>`<button data-act="feel" data-v="${i}" aria-pressed="${ST.feel===i}">${x}</button>`).join('')}</div>
-  ${ST.feel===2?`<div class="card warn" style="padding:14px"><p class="hd">！如果有下面情況，請馬上聯絡醫院</p><p class="sub" style="color:var(--ink)">視力突然變差、眼睛痛、看到閃光或像黑幕遮住。</p><button class="btn pri" data-act="callhosp">打電話給醫院眼科</button></div>`:ST.feel!=null?'<p class="note">已記錄，會畫在「紀錄」的眼睛感覺圖上。</p>':''}</div>`;
+  ${ST.feel===2?`<div class="card warn" style="padding:14px"><p class="hd wi">${IC.warn}如果有下面情況，請馬上聯絡醫院</p><p class="sub" style="color:var(--ink)">視力突然變差、眼睛痛、看到閃光或像黑幕遮住。</p><button class="btn pri" data-act="callhosp">打電話給醫院眼科</button></div>`:ST.feel!=null?'<p class="note">已記錄，會畫在「紀錄」的眼睛感覺圖上。</p>':''}</div>`;
  return `<div class="hgrp tg"><div class="lcol">
   <div><button class="chip" data-act="times" aria-expanded="${S.showTimes}">示範時間 ${fm(ST.now)} ${S.showTimes?'▴':'▾'}</button>
   ${S.showTimes?`<div class="demo" style="margin-top:8px">${TIMES.map(t=>`<button data-act="time" data-v="${t[1]}" aria-pressed="${ST.now===t[1]}">${t[0]}</button>`).join('')}</div>`:''}</div>
-  <div class="ttl"><p class="date">12 月 7 日　星期一</p><h1 class="lt">今天</h1><p class="po"><span>右眼</span>術後第 ${POSTOP} 天</p></div></div>
+  <div class="ttl"><p class="date">12月7日 星期一</p><h1 class="lt">今天</h1></div></div>
   <div class="rcol"><button class="gear" data-go="settings" aria-label="設定">${IC.gear}</button>${thm(true)}</div></div>
+ <div class="poc glass" role="group" aria-label="右眼白內障術後第 ${POSTOP} 天"><span class="pe">${IC.care}</span><span class="pt"><b>右眼</b><small>白內障術後</small></span><span class="pd">第<b>${POSTOP}</b>天</span></div>
  ${ban}${hero}
  <div class="sec"><h2>今天 ${takenN()} / 4 次</h2>${wcbar(takenN())}<div class="tl">${tl}</div></div>
  ${feel}`}
@@ -482,11 +509,15 @@ function vLog(){const b=buckets(),R=S.range,sel=S.sel!=null&&b[S.sel]&&!b[S.sel]
   const grid=[100,50].map(v=>`<div class="gl" style="bottom:${v}%"><span>${v}%</span></div>`).join('');
   viz=`<div><div class="chart w">${grid}${bars}</div><div class="xl-l">${b.map(x=>`<span>${x.lab}</span>`).join('')}</div></div>`}
  else if(R==='m'){
-  const cells=b.map((x,i)=>{const k=x.today?(x.miss?'ms':x.tk>=4?'ok':'td'):x.fut?'fut':x.pre?'pre':x.miss?'ms':'ok';const lab=x.d.getDate()===1?`${x.d.getMonth()+1}/1`:x.d.getDate();
+  const cell=([x,i])=>{const k=x.today?(x.miss?'ms':x.tk>=4?'ok':'td'):x.fut?'fut':x.pre?'pre':x.miss?'ms':'ok',lab=x.d.getDate();
    const tag=x.surg?'<small>手術</small>':x.today?'<small>今天</small>':'';
    return x.pre||x.fut?`<div class="${k}${x.today?' now':''}"><span class="dn">${lab}</span>${tag}</div>`
-    :`<button class="${k}${x.today?' now':''}${S.sel===i?' sel':''}" data-act="bar" data-v="${i}" aria-label="${x.name} ${x.tk} / ${x.tot} 次${x.miss?'，漏 '+x.miss+' 次':''}"><span class="dn">${lab}</span>${tag}</button>`}).join('');
-  viz=`<div class="cal"><div class="cal-h">${'一二三四五六日'.split('').map(c=>`<span>${c}</span>`).join('')}</div><div class="cal-g">${cells}</div>
+    :`<button class="${k}${x.today?' now':''}${S.sel===i?' sel':''}" data-act="bar" data-v="${i}" aria-label="${x.name} ${x.tk} / ${x.tot} 次${x.miss?'，漏 '+x.miss+' 次':''}"><span class="dn">${lab}</span>${tag}</button>`};
+  const months=[];b.forEach((x,i)=>{const k=x.d.getFullYear()*12+x.d.getMonth();let m=months[months.length-1];if(!m||m.k!==k)months.push(m={k,d:x.d,c:[]});m.c.push([x,i])});
+  const wh=`<div class="cal-h">${'一二三四五六日'.split('').map(c=>`<span>${c}</span>`).join('')}</div>`;
+  const mon=months.map(m=>{const y=m.d.getFullYear(),mo=m.d.getMonth()+1,lead=(m.d.getDay()+6)%7,dn=m.c.filter(([x])=>!x.pre&&!x.fut),ok=dn.filter(([x])=>!x.miss).length;
+   return `<section class="mon" aria-label="${y} 年 ${mo} 月"><p class="mt">${mo} 月<small>${y}　${dn.length?`${ok} / ${dn.length} 天都點了`:''}</small></p>${wh}<div class="cal-g">${'<i aria-hidden="true"></i>'.repeat(lead)}${m.c.map(cell).join('')}</div></section>`}).join('');
+  viz=`<div class="cal"><div class="calsc" id="calsc">${mon}</div>${months.length>1?`<div class="cal-pg" aria-hidden="true">${months.map(()=>'<i></i>').join('')}</div>`:''}
    <p class="lgd"><span><i style="background:var(--blue)"></i>4 次都點了</span><span><i style="background:var(--orange)"></i>有漏點</span><span><i style="box-shadow:inset 0 0 0 2px var(--blue)"></i>今天進行中</span></p></div>`}
  else{viz=`<div class="wks">${b.map(x=>{const p=x.tot?Math.round(x.tk/x.tot*100):0;
    return `<div class="wk"><b class="h">${x.lab}</b><span class="r">${x.rng}</span><b class="pc">${p}%</b><span class="tr" aria-hidden="true"><i style="width:${p}%"></i></span>
@@ -504,7 +535,7 @@ function vLog(){const b=buckets(),R=S.range,sel=S.sel!=null&&b[S.sel]&&!b[S.sel]
  return `${head(`右眼術後第 ${POSTOP} 天`,'紀錄')}
  <div class="seg" role="group" aria-label="期間">${[['w','週'],['m','月'],['c','整個療程']].map(x=>`<button data-act="range" data-v="${x[0]}" aria-pressed="${R===x[0]}">${x[1]}</button>`).join('')}</div>
  <div class="card stat"><p class="sub">${show.name} · 按時點藥</p><p class="big">${pct}%<small>${show.tk} / ${show.tot} 次</small></p>
-  <p class="sub">${missLine}${R==='c'?'':sel?'　（再按一次看整段）':R==='m'?'　按日期看那一天':'　按長條看那一天'}</p>
+  <p class="sub">${missLine}${R==='c'?'':sel?'　（再按一次看整段）':R==='m'?'　上下滑換月份':'　按長條看那一天'}</p>
   ${viz}</div>
  ${feel}
  <div class="card"><div class="chead">提醒你注意</div><p>${worst?`最常漏的是 <b>${fm(+worst[0])}</b> 那一次（${worst[1]} 次）。`:'目前沒有漏點。'}</p></div>
@@ -526,7 +557,7 @@ function vCare(){const tips=[['不要揉眼睛，也不要壓眼睛','點藥器�
  const drops=[['點藥前先洗手',''],['瓶口不要碰到眼睛和睫毛','長輩點藥時，一半以上會碰到（An 2014）。'],['點完閉眼，輕壓眼頭 1–2 分鐘','讓藥留在眼睛裡。'],['兩種藥之間隔 3–5 分鐘','避免第二種把第一種沖掉。']];
  const li=a=>a.map((x,i)=>`<div class="row tip"><span class="n">${i+1}</span><div><p class="hd">${x[0]}</p>${x[1]?`<p class="sub">${x[1]}</p>`:''}</div></div>`).join('');
  return `${head('白內障術後照護','護眼')}
- <div class="card warn"><p class="t2">！這些情況，馬上聯絡醫院</p>
+ <div class="card warn"><p class="t2 wi">${IC.warn}這些情況，馬上聯絡醫院</p>
   <p>視力突然變差<br>眼睛痛，吃止痛藥也沒改善<br>看到閃光、像黑幕遮住，或突然很多飛蚊</p>
   <button class="btn pri" data-act="callhosp">打電話給醫院眼科</button></div>
  <div class="sec"><h2>術後這樣做</h2><div class="list">${li(tips)}</div></div>
@@ -536,7 +567,7 @@ function vCare(){const tips=[['不要揉眼睛，也不要壓眼睛','點藥器�
 function vFamily(){const f=focus(),late=f?ST.now-f.t:0;
  const tl=DOSE.map(x=>{const s=st(x),k=s==='done'?'d':s==='late'?'l':s==='missed'?'m':'f';return `<div class="${k}${f&&f.t===x.t?' now':''}"><b>${fm(x.t)}</b><i aria-hidden="true">${k==='d'?'✓':k==='m'||k==='l'?'！':''}</i><span>${s==='done'?'已點':s==='due'?'該點':s==='late'?'晚了':s==='missed'?'漏點':'稍後'}</span></div>`}).join('');
 
- const alertCard=f?(st(f)==='late'?`<div class="card warn-red"><p class="t2">！${fm(f.t)} ${f.d}還沒點</p><p>已經晚了 ${ago(late)}。</p>
+ const alertCard=f?(st(f)==='late'?`<div class="card warn-red"><p class="t2 wi">${IC.warn}${fm(f.t)} ${f.d}還沒點</p><p>已經晚了 ${ago(late)}。</p>
    <button class="btn pri" data-act="nudge">提醒奶奶點藥</button><button class="btn sec2" data-act="call">打電話給奶奶</button></div>`
   :`<div class="card"><p class="t2">${fm(f.t)} 該點了</p><p class="sub">奶奶點好後，這裡會變成 ✓。</p><button class="btn sec2" data-act="nudge">提醒奶奶點藥</button></div>`)
   :`<div class="card"><p class="t2">✓ 目前都有按時點</p><p class="sub">${upcoming()?'下一次 '+fm(upcoming().t)+' '+upcoming().d:'今天都點完了'}</p></div>`;
@@ -590,9 +621,13 @@ function render(keepScroll){const sc=S.scr,flow=!TABS.some(t=>t[0]===sc);const o
  const s=app.querySelector('.scr');s.scrollTop=y;nav.textContent=TITLE[sc]||'';nav.classList.toggle('on',y>44&&!!TITLE[sc]);
  tabs.hidden=flow;tabs.innerHTML=TABS.map(t=>`<button data-go="${t[0]}"${t[0]===sc?' aria-current="page"':''}>${IC[t[0]]}${t[1]}</button>`).join('');
  document.querySelectorAll('#ptimes button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===ST.now));
+ /* month calendar: open on this month (or where the user left it); the month in view is "act", the others fade */
+ const cs=app.querySelector('#calsc');if(cs){const ms=[...cs.querySelectorAll('.mon')],pg=[...app.querySelectorAll('.cal-pg i')];
+  const set=()=>{const k=Math.min(ms.length-1,Math.max(0,Math.round(cs.scrollTop/cs.clientHeight)));ms.forEach((m,j)=>m.classList.toggle('act',j===k));pg.forEach((p,j)=>p.classList.toggle('on',j===k))};
+  cs.scrollTop=S.calY!=null?S.calY:ms[ms.length-1].offsetTop;set();cs.addEventListener('scroll',()=>{S.calY=cs.scrollTop;set()},{passive:true})}
  if(sc==='step-5')startRest();}
 app.addEventListener('scroll',e=>{const s=e.target;if(!s.classList||!s.classList.contains('scr'))return;nav.classList.toggle('on',s.scrollTop>44&&!!TITLE[S.scr])},true);
-function go(sc,talk){clearInterval(S.timer);S.scr=sc;if(sc==='log')S.sel=null;render();try{history.replaceState(null,'','#'+sc)}catch(e){}if(talk)speakFor()}
+function go(sc,talk){clearInterval(S.timer);S.scr=sc;if(sc==='log'){S.sel=null;S.calY=null}render();try{history.replaceState(null,'','#'+sc)}catch(e){}if(talk)speakFor()}
 function speakFor(){const sc=S.scr,n=cur();if(sc==='alert')say(`該點藥了。${CAP[n.d][0]}，${n.d}，右眼一滴。`);
  else if(sc.startsWith('step-')){const s=STEPS(n.d)[+sc.slice(5)-1];say(s.h+'。'+s.b)}else if(sc==='done')say('點好了，已經幫你記下來。')}
 function startRest(){S.left=ST.rest;const C=439.8;const tick=()=>{const rg=$('#rg'),sec=$('#sec');if(!rg)return clearInterval(S.timer);
@@ -616,7 +651,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
   /* going back in time: doses not yet open at the new time become un-taken */
   DOSE.forEach(x=>{if(ST.now<x.t-30)delete ST.taken[x.t]});save();if(S.scr.startsWith('step-')||['alert','done'].includes(S.scr))S.scr='today';render(true);toast('示範時間 '+fm(ST.now))}
  else if(a==='feel'){ST.feel=+b.dataset.v;save();render(true)}
- else if(a==='range'){S.range=b.dataset.v;S.sel=null;render(true)}
+ else if(a==='range'){S.range=b.dataset.v;S.sel=null;S.calY=null;render(true)}
  else if(a==='bar'){const i=+b.dataset.v;S.sel=S.sel===i?null:i;render(true)}
  else if(a==='nudge')toast('示範：已傳提醒到奶奶的手機');
  else if(a==='call')toast('示範：這裡會撥電話給奶奶');

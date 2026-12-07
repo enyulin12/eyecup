@@ -28,9 +28,11 @@
 --wash-soft:linear-gradient(90deg,light-dark(#DDF0F8,#16323F),light-dark(#FFE9D6,#3A2A1A));
 --fs-lt:34px;--lh-lt:41px;--fs-t1:28px;--lh-t1:34px;--fs-t2:22px;--lh-t2:28px;--fs-b:17px;--lh-b:22px;--fs-s:15px;--lh-s:20px;--fs-hero:56px;
 --std:cubic-bezier(.2,0,0,1);--dec:cubic-bezier(.05,.7,.1,1);
---top:62px;--bot:34px;--s:1;--tint-op:.5}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--tint-op:.3}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--tint-op:.3}}
+--top:62px;--bot:34px;--s:1;--aura-op:.8;--mark-op:.24;
+/* warning red (Apple systemRed): fill with black text 5.9:1; text colour light #C4261D 5.8:1 on white, dark #FF6961 on #1C1C1E */
+--red:#FF3B30;--tx-red:light-dark(#C4261D,#FF6961);--red-soft:light-dark(#FFE3E0,#3B1614)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--aura-op:.5;--mark-op:.3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--aura-op:.5;--mark-op:.3}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--wash);color:#000;font:var(--fs-b)/var(--lh-b) -apple-system,"PingFang TC","Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -50,7 +52,7 @@ h1,h2,h3,p{margin:0}
  background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border-bottom:1px solid var(--line);opacity:0;visibility:hidden;pointer-events:none;transition:opacity 200ms var(--std),visibility 0s 200ms}
 .nav.on{opacity:1;visibility:visible;transition:opacity 200ms var(--std)}
 .scr{position:absolute;inset:0;overflow-y:auto;padding:calc(var(--top) + 8px) 16px calc(var(--bot) + 104px);display:flex;flex-direction:column;gap:24px;font-variant-numeric:tabular-nums;scrollbar-width:none;overscroll-behavior:contain}
-.scr::-webkit-scrollbar{display:none}
+.scr::-webkit-scrollbar{display:none}.scr>*{flex-shrink:0}
 .flow{padding-bottom:calc(var(--bot) + 16px)}
 .enter{animation:in 300ms var(--std)}.pop{animation:pop 400ms var(--dec)}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}@keyframes pop{from{opacity:0;transform:scale(.96)}}@keyframes fade{from{opacity:0}}
@@ -59,7 +61,14 @@ h1,h2,h3,p{margin:0}
 .t1{font-size:var(--fs-t1);line-height:var(--lh-t1);font-weight:700}
 .t2{font-size:var(--fs-t2);line-height:var(--lh-t2);font-weight:600}
 .hd{font-weight:600}.sub{font-size:var(--fs-s);line-height:var(--lh-s);color:var(--muted)}
-.head{display:flex;align-items:flex-end;gap:8px}.head>div{flex:1}
+.head{display:flex;align-items:flex-end;gap:8px}.head>div:first-child{flex:1}
+.hbtn{display:flex;gap:8px;flex:none}
+.hgrp .head{align-items:center;margin-top:2px}.hgrp .lt{flex:1}
+.duo .btn{padding-left:12px;padding-right:12px}
+.thm{display:flex;background:var(--card);border-radius:22px;padding:2px;gap:2px;height:44px}
+.thm button{width:44px;height:40px;border-radius:20px;display:grid;place-items:center;color:var(--muted)}
+.thm button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.thm svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .gear{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
 .gear svg{width:24px;height:24px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round}
 .sec{display:flex;flex-direction:column;gap:10px}.sec>h2{font-size:var(--fs-t2);line-height:var(--lh-t2);font-weight:700;padding:0 16px}
@@ -78,12 +87,19 @@ h1,h2,h3,p{margin:0}
 .row+.row{border-top:1px solid var(--line)}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.25);vertical-align:-1px;margin-right:6px}
 .pill{display:inline-block;border-radius:16px;padding:5px 12px;font-size:var(--fs-s);line-height:var(--lh-s);font-weight:600;white-space:nowrap}
-.p-due{background:var(--orange);color:#000}.p-next{background:var(--blue-soft);color:var(--tx-blue)}
+.p-due{background:var(--orange);color:#000}.p-late{background:var(--red);color:#000}.p-next{background:var(--blue-soft);color:var(--tx-blue)}
 .chev{color:var(--muted);margin-left:auto}
 /* hero: the dose that matters now */
 .hero{gap:14px}.hero .when{font-size:var(--fs-hero);line-height:1;font-weight:700;letter-spacing:-.5px}
 .hero .top{display:flex;align-items:center;gap:10px;justify-content:space-between}
-.hero.due{box-shadow:inset 0 0 0 3px var(--orange)}
+.hero.due{box-shadow:inset 0 0 0 3px var(--orange)}.hero.late{box-shadow:inset 0 0 0 3px var(--red)}
+.drug{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.capl{font-size:20px;line-height:26px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.capl .dot{width:20px;height:20px;margin:0}
+.big .capl{font-size:var(--fs-s);line-height:var(--lh-s)}
+.alarm{display:flex;align-items:center;gap:8px;color:var(--tx-red);font-weight:600;white-space:nowrap}
+.alarm i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--red);color:#000;display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}
+.big .alarm{white-space:normal}
 .note{font-size:var(--fs-s);line-height:var(--lh-s);color:var(--muted)}
 .banner{background:var(--blue-soft);border-radius:26px;padding:14px 16px;display:flex;gap:12px;align-items:center}
 .banner .ck{width:44px;height:44px;border-radius:50%;background:var(--blue);display:grid;place-items:center;flex:none;color:#000;font-weight:700;font-size:22px}
@@ -93,7 +109,7 @@ h1,h2,h3,p{margin:0}
 .tl b{font-size:var(--fs-s);font-weight:600}.tl span{font-size:var(--fs-s);color:var(--muted)}
 .tl .now{box-shadow:inset 0 0 0 3px var(--ink)}
 .tl i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#000}
-.tl .d i{background:var(--blue)}.tl .m i{background:var(--orange)}.tl .f i{border:1.5px solid var(--line)}
+.tl .d i{background:var(--blue)}.tl .m i{background:var(--orange)}.tl .l i{background:var(--red)}.tl .l span{color:var(--tx-red);font-weight:600}.tl .f i{border:1.5px solid var(--line)}
 .demo{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
 .demo button{flex:none;min-height:44px;padding:0 14px;border-radius:22px;background:var(--card);font-weight:600;font-size:var(--fs-s)}
 .demo button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -101,7 +117,7 @@ h1,h2,h3,p{margin:0}
 .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .opts button{min-height:52px;border-radius:26px;background:var(--fill);font-weight:600}
 .opts button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.warn{background:var(--orange-soft)}
+.warn{background:var(--orange-soft)}.warn-red{background:var(--red-soft)}.warn-red .t2{color:var(--tx-red)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border-radius:22px;padding:3px;gap:3px}
 .seg button{min-height:44px;border-radius:19px;font-weight:600}.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.15)}
 /* charts */
@@ -158,8 +174,29 @@ h1,h2,h3,p{margin:0}
 #tabs button{min-height:54px;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px;line-height:18px;color:var(--ink)}
 #tabs svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #tabs [aria-current=page]{color:var(--tx-blue);font-weight:600;background:color-mix(in srgb,var(--ink) 9%,transparent)}
-.tint{position:absolute;left:0;right:0;top:0;height:360px;background:var(--wash);opacity:var(--tint-op);-webkit-mask-image:linear-gradient(#000 25%,transparent);mask-image:linear-gradient(#000 25%,transparent);pointer-events:none}
-.scr>:not(.tint){position:relative}.tint~.head .date{color:var(--ink)}
+/* EYEASE brand aura: colours sampled from the brand motion GIF; soft colour fields drift slowly, two white light lines sway */
+.aura{position:absolute;left:0;right:0;top:0;height:470px;overflow:hidden;pointer-events:none;opacity:var(--aura-op);
+ background:linear-gradient(160deg,#0167CB 0%,#3CC3FD 36%,#A4D8FD 64%,#E7CAF0 100%);
+ -webkit-mask-image:linear-gradient(#000 38%,transparent);mask-image:linear-gradient(#000 38%,transparent)}
+.aura i{position:absolute;aspect-ratio:1;border-radius:50%;will-change:transform;animation:var(--k) var(--d) ease-in-out infinite alternate}
+.aura .o1{width:95%;right:-38%;top:-26%;background:radial-gradient(closest-side,#FE9A3C,rgba(254,175,87,.55) 50%,transparent);--k:dA;--d:13s}
+.aura .o2{width:70%;right:-14%;top:22%;background:radial-gradient(closest-side,#FCC6BE,rgba(252,198,190,0));--k:dB;--d:17s}
+.aura .o3{width:85%;left:-36%;top:40%;background:radial-gradient(closest-side,#E7CAF0,rgba(218,175,226,.5) 55%,transparent);--k:dC;--d:21s}
+.aura .o4{width:72%;left:18%;top:28%;background:radial-gradient(closest-side,#6EE3FD,rgba(110,227,253,0));--k:dB;--d:15s}
+.aura .o5{width:85%;left:-38%;top:-38%;background:radial-gradient(closest-side,#0167CB,rgba(1,103,203,0));--k:dC;--d:19s}
+.aura .o6{width:62%;left:-26%;top:62%;background:radial-gradient(closest-side,#FDB57E,rgba(253,196,168,0));--k:dA;--d:23s}
+@keyframes dA{to{transform:translate(-16%,14%) scale(1.18)}}
+@keyframes dB{to{transform:translate(18%,-12%) scale(.86)}}
+@keyframes dC{to{transform:translate(22%,10%) rotate(25deg) scale(1.12)}}
+.aura svg{position:absolute;left:-15%;width:140%;top:190px;height:170px;animation:sway 11s ease-in-out infinite alternate}
+.aura path{fill:none;stroke:#fff;stroke-linecap:round}
+@keyframes sway{to{transform:translateX(9%) translateY(-10px)}}
+.calm .aura i,.calm .aura svg{animation:none}
+@media(prefers-reduced-motion:reduce){.aura i,.aura svg{animation:none}}
+.scr>:not(.aura){position:relative}.aura~.hgrp .date{color:var(--ink)}
+/* logo, enlarged and cropped by the bottom-right corner */
+.mark{position:absolute;right:-30%;bottom:-7%;width:88%;opacity:var(--mark-op);pointer-events:none;user-select:none}
+.dev:not(.tabscr) .mark{display:none}
 #toast{position:absolute;left:16px;right:16px;top:calc(var(--top) + 4px);background:#000;color:#fff;border-radius:16px;padding:14px 16px;text-align:center;font-weight:600;opacity:0;transform:translateY(-8px);transition:opacity 200ms var(--std),transform 200ms var(--std);pointer-events:none;z-index:10}
 #toast.on{opacity:1;transform:none}
 .big{--fs-lt:44px;--lh-lt:52px;--fs-t1:36px;--lh-t1:42px;--fs-t2:30px;--lh-t2:36px;--fs-b:28px;--lh-b:34px;--fs-s:24px;--lh-s:30px;--fs-hero:72px;font-size:var(--fs-b);line-height:var(--lh-b)}
@@ -183,6 +220,7 @@ h1,h2,h3,p{margin:0}
   <div class="dev" id="dev">
    <div class="island"></div>
    <div class="sb"><span id="clock">08:05</span><svg viewBox="0 0 70 13" aria-hidden="true"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="8" rx="1"/><rect x="10" y="2" width="3" height="11" rx="1"/><rect x="15" y="0" width="3" height="13" rx="1"/><path d="M30 4a11 11 0 0 1 15 0l-2 2a8 8 0 0 0-11 0zM34 8a5 5 0 0 1 7 0l-3.5 4z"/><rect x="48" y="1" width="20" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="50" y="3" width="14" height="7" rx="1.5"/></svg></div>
+   <img class="mark" src="logo.png" alt="" aria-hidden="true">
    <div class="nav" id="nav" aria-hidden="true"></div>
    <main id="app"></main>
    <nav id="tabs" aria-label="主要頁面"></nav>
@@ -193,6 +231,8 @@ h1,h2,h3,p{margin:0}
  <aside class="panel">
   <h1>EyeCup 點藥 App</h1>
   <p class="sub">可操作的原型。用手機打開就是 App，可以「加入主畫面」。畫面上的藥名、時間和紀錄都是示範資料。</p>
+  <h2>外觀</h2>
+  <div class="jump" id="pthm"><button data-act="theme" data-v="light">淺色</button><button data-act="theme" data-v="dark">深色</button></div>
   <h2>示範時間：看一天裡畫面怎麼變</h2>
   <div class="jump" id="ptimes"></div>
   <h2>頁面</h2>
@@ -219,7 +259,7 @@ const MISS={'11/18':[3],'11/21':[3],'11/25':[1],'11/29':[3],'12/3':[3],'12/5':[1
 const key=d=>(d.getMonth()+1)+'/'+d.getDate();
 const feelOf=i=>i<2?2:i<6?1:i===12?1:0;
 const FEEL=['好多了','差不多','不舒服'];
-let ST;const fresh=()=>({now:485,taken:{},feel:null,justDone:null,snooze:10,rest:60,voice:true,big:false,calm:matchMedia('(prefers-reduced-motion: reduce)').matches,way:'both',sync:true,famSms:true});
+let ST;const fresh=()=>({now:485,taken:{},feel:null,justDone:null,snooze:10,rest:60,voice:true,big:false,calm:matchMedia('(prefers-reduced-motion: reduce)').matches,way:'both',sync:true,famSms:true,theme:'auto'});
 try{ST=Object.assign(fresh(),JSON.parse(localStorage.getItem('eyecup')||'{}'))}catch(e){ST=fresh()}ST.justDone=null;
 const save=()=>{try{localStorage.setItem('eyecup',JSON.stringify(ST))}catch(e){}};
 const S={scr:'today',range:'w',sel:null,showTimes:false,left:60,timer:null};
@@ -245,9 +285,12 @@ function buckets(){const R=S.range;
 function say(t){if(!ST.voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
 let tt;function toast(t){toastEl.textContent=t;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2800)}
 const capDot=d=>`<span class="dot" style="background:${CAP[d][1]}"></span>${CAP[d][0]}`;
+const drugRow=d=>`<div class="drug"><p class="t1">${d}</p><p class="capl">${capDot(d)}</p></div>`;
 const ago=m=>m>=60?Math.floor(m/60)+' 小時'+(m%60?' '+m%60+' 分鐘':''):m+' 分鐘';
 const IC={
- gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>',
+ gear:'<svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
+ sun:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+ moon:'<svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>',
  today:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="4"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>',
  log:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
  care:'<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -259,6 +302,14 @@ const ILL={
  s4:'<path class="k" d="M78 52Q150 16 222 52"/><path class="k" d="M88 158Q150 182 212 158"/><circle cx="150" cy="104" r="15" fill="#3D6E85"/><g class="mv" style="--an:up"><path class="k" d="M100 104Q150 72 200 104"/><path d="M112 68Q150 52 188 68" stroke="#66B8DE" stroke-width="10" fill="none" stroke-linecap="round"/></g><g class="mv" style="--an:dn"><path class="k" d="M100 104Q150 132 200 104"/><path d="M116 144Q150 158 184 144" stroke="#66B8DE" stroke-width="10" fill="none" stroke-linecap="round"/></g><path class="mv" style="--an:drop" d="M150 36c-4 7-8 11-8 15a8 8 0 0 0 16 0c0-4-4-8-8-15z" fill="#2AADF1"/>',
  s6:'<rect class="w k" x="92" y="62" width="40" height="92" rx="9"/><rect x="100" y="38" width="24" height="26" rx="5" fill="#CAP" class="k"/><circle cx="198" cy="104" r="40" fill="#66B8DE"/><path class="mv" style="--an:draw;stroke:#000;stroke-width:8;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:90" d="M180 104l13 13 24-26"/>'};
 const ill=(k,d)=>ILL[k].replace(/#CAP/g,CAP[d][1]);
+/* brand aura (drifting colour fields + two white light lines) and the light/dark switch */
+const AURA='<div class="aura" aria-hidden="true"><i class="o5"></i><i class="o4"></i><i class="o1"></i><i class="o2"></i><i class="o3"></i><i class="o6"></i><svg viewBox="0 0 600 170" preserveAspectRatio="none"><path d="M0 150C120 128 210 70 330 86S520 40 600 18" stroke-width="1.4" opacity=".85"/><path d="M0 162C140 150 230 100 360 112S530 70 600 52" stroke-width="1" opacity=".55"/></svg></div>';
+const effTheme=()=>ST.theme!=='auto'?ST.theme:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+function applyTheme(){const r=document.documentElement;if(ST.theme==='auto')delete r.dataset.theme;else r.dataset.theme=ST.theme;
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=effTheme()==='dark'?'#000000':'#F0F6F8';
+ document.querySelectorAll('#pthm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===effTheme()))}
+const thm=()=>{const e=effTheme();return `<div class="thm" role="group" aria-label="外觀"><button data-act="theme" data-v="light" aria-pressed="${e==='light'}" aria-label="淺色模式">${IC.sun}</button><button data-act="theme" data-v="dark" aria-pressed="${e==='dark'}" aria-label="深色模式">${IC.moon}</button></div>`};
+const head=(date,title,extra='')=>`<div class="hgrp"><p class="date">${date}</p><div class="head"><h1 class="lt">${title}</h1><div class="hbtn">${thm()}${extra}</div></div></div>`;
 const cur=()=>focus()||upcoming()||DOSE[1];
 const STEPS=d=>[
  {h:'先確認是這一瓶',b:`拿出${CAP[d][0]}的「${d}」。看瓶身上的藥名，確定了再開始。`,ill:'s1'},
@@ -271,24 +322,23 @@ const STEPS=d=>[
 function vToday(){const f=focus(),u=upcoming(),jd=ST.justDone!=null?DOSE.find(x=>x.t===ST.justDone):null;
  let hero='';
  if(f){const s=st(f),late=ST.now-f.t;
-  hero=`<div class="card hero due"><div class="top"><span class="pill p-due">${s==='late'?'晚了 '+ago(late):'現在該點'}</span><span class="sub">右眼 1 滴</span></div>
-  <p class="when">${fm(f.t)}</p><div><p class="t1">${f.d}</p><p class="sub">${capDot(f.d)}</p></div>
-  ${s==='late'&&late>=30&&ST.famSms?'<p class="note">！已經晚了 30 分鐘以上，App 已傳簡訊告訴家人。</p>':''}
+  hero=`<div class="card hero due${s==='late'?' late':''}"><div class="top"><span class="pill ${s==='late'?'p-late':'p-due'}">${s==='late'?'晚了 '+ago(late):'現在該點'}</span><span class="sub">右眼 1 滴</span></div>
+  <p class="when">${fm(f.t)}</p>${drugRow(f.d)}
+  ${s==='late'&&ST.famSms?'<p class="alarm"><i aria-hidden="true">!</i>超過 30 分鐘，已傳簡訊通知家人</p>':''}
   <button class="btn pri xl" data-act="take">✓ 我點好了</button>
-  <div class="duo"><button class="btn sec2" data-act="guide">帶我一步一步點</button><button class="btn sec2" data-act="snooze">${ST.snooze} 分鐘後提醒</button></div></div>`}
+  <div class="duo"><button class="btn sec2" data-act="snooze">${ST.snooze} 分鐘後提醒</button><button class="btn sec2" data-act="guide">帶我一步一步點</button></div></div>`}
  else if(u){const wait=u.t-ST.now;
   hero=`<div class="card hero"><div class="top"><span class="pill p-next">下一次</span><span class="sub">還有 ${ago(wait)}</span></div>
-  <p class="when">${fm(u.t)}</p><div><p class="t1">${u.d}</p><p class="sub">右眼 1 滴 · ${capDot(u.d)}</p></div>
-  <p class="note">${fm(u.t-5)} ${way()}提醒你。</p></div>`}
+  <p class="when">${fm(u.t)}</p>${drugRow(u.d)}
+  <p class="note">右眼 1 滴。${fm(u.t-5)} ${way()}提醒你。</p></div>`}
  else hero=`<div class="card hero"><div class="top"><span class="pill p-next">今天都點完了</span></div><p class="t1">明天 08:00 抗生素</p><p class="note">今天 ${takenN()} / 4 次。明天 07:55 ${way()}提醒你。</p></div>`;
  const ban=jd?`<div class="banner" role="status"><span class="ck">✓</span><p><b>${fm(jd.t)} ${jd.d} 已記錄</b><br><span class="sub">${u?'下一次 '+fm(u.t)+'，'+fm(u.t-5)+' '+way()+'提醒你':'今天都點完了'}</span></p><button data-act="undo">按錯了</button></div>`:'';
- const tl=DOSE.map(x=>{const s=st(x),k=s==='done'?'d':s==='missed'||s==='late'?'m':'f',isNow=f&&f.t===x.t;
-  return `<div class="${k}${isNow?' now':''}"><b>${fm(x.t)}</b><i aria-hidden="true">${k==='d'?'✓':k==='m'?'！':''}</i><span>${s==='done'?'已點':s==='due'?'現在':s==='late'?'晚了':s==='missed'?'漏點':'稍後'}</span></div>`}).join('');
+ const tl=DOSE.map(x=>{const s=st(x),k=s==='done'?'d':s==='late'?'l':s==='missed'?'m':'f',isNow=f&&f.t===x.t;
+  return `<div class="${k}${isNow?' now':''}"><b>${fm(x.t)}</b><i aria-hidden="true">${k==='d'?'✓':k==='m'||k==='l'?'！':''}</i><span>${s==='done'?'已點':s==='due'?'現在':s==='late'?'晚了':s==='missed'?'漏點':'稍後'}</span></div>`}).join('');
  const feel=`<div class="card"><div class="chead">眼睛感覺<span class="tm">每天按一下就好</span></div><p class="t2">今天眼睛感覺如何？</p>
   <div class="opts">${FEEL.map((x,i)=>`<button data-act="feel" data-v="${i}" aria-pressed="${ST.feel===i}">${x}</button>`).join('')}</div>
   ${ST.feel===2?`<div class="card warn" style="padding:14px"><p class="hd">！如果有下面情況，請馬上聯絡醫院</p><p class="sub" style="color:var(--ink)">視力突然變差、眼睛痛、看到閃光或像黑幕遮住。</p><button class="btn pri" data-act="callhosp">打電話給醫院眼科</button></div>`:ST.feel!=null?'<p class="note">已記錄，會畫在「紀錄」的眼睛感覺圖上。</p>':''}</div>`;
- return `<div class="tint" aria-hidden="true"></div>
- <div class="head"><div><p class="date">12 月 7 日 星期一 · 右眼術後第 ${POSTOP} 天</p><h1 class="lt">今天</h1></div><button class="gear" data-go="settings" aria-label="設定">${IC.gear}</button></div>
+ return `${head(`12 月 7 日 星期一 · 右眼術後第 ${POSTOP} 天`,'今天',`<button class="gear" data-go="settings" aria-label="設定">${IC.gear}</button>`)}
  <div><button class="chip" data-act="times" aria-expanded="${S.showTimes}">示範時間 ${fm(ST.now)} ${S.showTimes?'▴':'▾'}</button>
   ${S.showTimes?`<div class="demo" style="margin-top:8px">${TIMES.map(t=>`<button data-act="time" data-v="${t[1]}" aria-pressed="${ST.now===t[1]}">${t[0]}</button>`).join('')}</div>`:''}</div>
  ${ban}${hero}
@@ -308,7 +358,7 @@ function vLog(){const b=buckets(),R=S.range,sel=S.sel!=null&&b[S.sel]?b[S.sel]:n
   <p class="note">${R==='w'?'這週':'這個月'}大多是「${FEEL[mode(b.map(x=>x.feel))]}」。</p></div>`}
  const mt={};days(START,TODAY).forEach(x=>x.r&&x.r.miss.forEach(t=>mt[t]=(mt[t]||0)+1));
  const worst=Object.entries(mt).sort((a,b)=>b[1]-a[1])[0];
- return `<div class="head"><div><p class="date">右眼術後第 ${POSTOP} 天</p><h1 class="lt">紀錄</h1></div></div>
+ return `${head(`右眼術後第 ${POSTOP} 天`,'紀錄')}
  <div class="seg" role="group" aria-label="期間">${[['w','週'],['m','月'],['q','季'],['y','年']].map(x=>`<button data-act="range" data-v="${x[0]}" aria-pressed="${R===x[0]}">${x[1]}</button>`).join('')}</div>
  <div class="card stat"><p class="sub">${show.name} · 按時點藥</p><p class="big">${pct}%<small>${show.tk} / ${show.tot} 次</small></p>
   <p class="sub">${show.miss?'漏了 '+show.miss+' 次':'都有點'}${sel?'　（再按一次看整段）':'　按長條看單一天'}</p>
@@ -334,7 +384,7 @@ function vReport(){const ds=days(START,TODAY).filter(x=>x.r),tk=ds.reduce((a,x)=
 function vCare(){const tips=[['不要揉眼睛，也不要壓眼睛','點藥器的墊子只輕靠在眉下和頰骨。'],['睡覺時戴護眼罩','依醫師指示，通常是術後頭幾晚。'],['洗澡洗頭時，別讓水和肥皂進眼睛','術後隔天可以洗澡，水不要直接沖臉。'],['術後 2 天內不要彎腰、頭低於腰','會讓眼壓升高。'],['7–10 天內不做跑步、騎車、打球','等醫師說可以再開始。'],['2 週內不要游泳','減少感染和刺激。']];
  const drops=[['點藥前先洗手',''],['瓶口不要碰到眼睛和睫毛','長輩點藥時，一半以上會碰到（An 2014）。'],['點完閉眼，輕壓眼頭 1–2 分鐘','讓藥留在眼睛裡。'],['兩種藥之間隔 3–5 分鐘','避免第二種把第一種沖掉。']];
  const li=a=>a.map((x,i)=>`<div class="row tip"><span class="n">${i+1}</span><div><p class="hd">${x[0]}</p>${x[1]?`<p class="sub">${x[1]}</p>`:''}</div></div>`).join('');
- return `<div class="head"><div><p class="date">白內障術後照護</p><h1 class="lt">護眼</h1></div></div>
+ return `${head('白內障術後照護','護眼')}
  <div class="card warn"><p class="t2">！這些情況，馬上聯絡醫院</p>
   <p>視力突然變差<br>眼睛痛，吃止痛藥也沒改善<br>看到閃光、像黑幕遮住，或突然很多飛蚊</p>
   <button class="btn pri" data-act="callhosp">打電話給醫院眼科</button></div>
@@ -343,13 +393,13 @@ function vCare(){const tips=[['不要揉眼睛，也不要壓眼睛','點藥器�
  <div class="sec"><h2>正常的恢復</h2><div class="card"><p>剛開始看東西模糊，約 2–3 週會穩定。</p><p>眼白發紅，幾天內會退。</p><p>沙沙的異物感，大約一週會好。</p></div></div>
  <p class="foot">資料：美國眼科醫學會（AAO）白內障術後與點藥說明；An 2014。每個人情況不同，請以你的醫師指示為準。</p>`}
 function vFamily(){const f=focus(),late=f?ST.now-f.t:0;
- const tl=DOSE.map(x=>{const s=st(x),k=s==='done'?'d':s==='missed'||s==='late'?'m':'f';return `<div class="${k}${f&&f.t===x.t?' now':''}"><b>${fm(x.t)}</b><i aria-hidden="true">${k==='d'?'✓':k==='m'?'！':''}</i><span>${s==='done'?'已點':s==='due'?'該點':s==='late'?'晚了':s==='missed'?'漏點':'稍後'}</span></div>`}).join('');
+ const tl=DOSE.map(x=>{const s=st(x),k=s==='done'?'d':s==='late'?'l':s==='missed'?'m':'f';return `<div class="${k}${f&&f.t===x.t?' now':''}"><b>${fm(x.t)}</b><i aria-hidden="true">${k==='d'?'✓':k==='m'||k==='l'?'！':''}</i><span>${s==='done'?'已點':s==='due'?'該點':s==='late'?'晚了':s==='missed'?'漏點':'稍後'}</span></div>`}).join('');
 
- const alertCard=f?(st(f)==='late'?`<div class="card warn"><p class="t2">！${fm(f.t)} ${f.d}還沒點</p><p>已經晚了 ${ago(late)}。</p>
+ const alertCard=f?(st(f)==='late'?`<div class="card warn-red"><p class="t2">！${fm(f.t)} ${f.d}還沒點</p><p>已經晚了 ${ago(late)}。</p>
    <button class="btn pri" data-act="nudge">提醒奶奶點藥</button><button class="btn sec2" data-act="call">打電話給奶奶</button></div>`
   :`<div class="card"><p class="t2">${fm(f.t)} 該點了</p><p class="sub">奶奶點好後，這裡會變成 ✓。</p><button class="btn sec2" data-act="nudge">提醒奶奶點藥</button></div>`)
   :`<div class="card"><p class="t2">✓ 目前都有按時點</p><p class="sub">${upcoming()?'下一次 '+fm(upcoming().t)+' '+upcoming().d:'今天都點完了'}</p></div>`;
- return `<div class="head"><div><p class="date">家人手機上看到的畫面</p><h1 class="lt">奶奶</h1></div></div>
+ return `${head('家人手機上看到的畫面','奶奶')}
  <div class="card"><div class="chead">今天<span class="tm">${fm(ST.now)} 更新</span></div><div class="tl">${tl}</div>
   <p class="sub">眼睛感覺：${ST.feel!=null?'「'+FEEL[ST.feel]+'」':'今天還沒填'}</p></div>
  ${alertCard}
@@ -361,6 +411,7 @@ function vSettings(){const seg=(k,vals,lab)=>`<div class="seg" role="group">${va
  <div class="sec"><h2>提醒</h2><div class="card"><p class="hd">提醒方式</p>${seg('way',['app','sms','both'],['通知','簡訊','兩個都要'])}
   <p class="hd">沒空時，多久後再提醒</p>${seg('snooze',[5,10,30],['5 分','10 分','30 分'])}
   <p class="hd">閉眼休息多久</p>${seg('rest',[30,60,120],['30 秒','60 秒','120 秒'])}<p class="sub">休息時間請照醫師指示設定。</p></div></div>
+ <div class="sec"><h2>外觀</h2><div class="card">${seg('theme',['auto','light','dark'],['跟手機','淺色','深色'])}<p class="sub">展示時可以直接切換淺色和深色。</p></div></div>
  <div class="sec"><h2>聲音與顯示</h2><div class="list">${sw('voice','語音朗讀')}${sw('big','字更大')}${sw('calm','減少動態效果')}</div>
   <p class="foot">「字更大」模擬 iPhone 的更大字級（內文 28 pt）。「減少動態效果」也會跟著手機設定。</p></div>
  <div class="sec"><h2>醫師</h2><div class="list">${sw('sync','同步給醫師')}</div><p class="foot">開啟後，點藥紀錄和眼睛感覺會同步到醫院眼科（示範，沒有真的傳送）。</p></div>
@@ -368,10 +419,10 @@ function vSettings(){const seg=(k,vals,lab)=>`<div class="seg" role="group">${va
 function vAlert(){const n=cur();
  return `<p class="hd" style="font-size:var(--fs-s)">點藥提醒 · ${fm(n.t)}</p><h1 class="lt">該點藥了</h1>
  <div class="card"><div class="ill" style="height:190px;border-radius:10px;background:linear-gradient(90deg,#DDF0F8,#FFE9D6)"><svg viewBox="0 0 300 200" aria-hidden="true" style="--ink:#000;--card:#fff">${ill('s1',n.d)}</svg></div>
-  <div style="display:flex;gap:12px;align-items:center"><span class="cap" style="background:${CAP[n.d][1]}"></span><div><p class="sub">${CAP[n.d][0]}</p><p class="t1">${n.d}</p></div></div>
+  <div style="display:flex;gap:12px;align-items:center"><span class="cap" style="background:${CAP[n.d][1]}"></span><div><p class="t1">${n.d}</p><p class="capl">${CAP[n.d][0]}</p></div></div>
   <p class="t2">右眼 1 滴</p><button class="btn sec2" data-act="speak">再聽一次</button></div>
  <div style="margin-top:auto;display:grid;gap:12px"><button class="btn blk xl" data-act="take">✓ 我點好了</button>
-  <div class="duo"><button class="btn sec2 wht" data-act="guide">帶我一步一步點</button><button class="btn sec2 wht" data-act="snooze">${ST.snooze} 分鐘後提醒</button></div></div>`}
+  <div class="duo"><button class="btn sec2 wht" data-act="snooze">${ST.snooze} 分鐘後提醒</button><button class="btn sec2 wht" data-act="guide">帶我一步一步點</button></div></div>`}
 function vStep(i){const n=cur(),s=STEPS(n.d)[i-1];
  const pic=i===5?`<div class="card" style="padding:12px"><div class="ill"><div class="ring"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="70" fill="none" stroke="var(--line)" stroke-width="12"/><circle id="rg" cx="80" cy="80" r="70" fill="none" stroke="var(--tx-blue)" stroke-width="12" stroke-linecap="round" stroke-dasharray="439.8" stroke-dashoffset="0"/></svg><b><span id="sec">${ST.rest}</span><small>秒</small></b></div></div><p id="okmsg" class="ok" hidden>可以了，慢慢張開眼睛</p></div>`
  :`<div class="card" style="padding:12px"><div class="ill ${ST.calm?'':'play'}" id="ill"><svg viewBox="0 0 300 200" aria-hidden="true">${ill(s.ill,n.d)}</svg></div></div>`;
@@ -393,7 +444,8 @@ function render(keepScroll){const sc=S.scr,flow=!TABS.some(t=>t[0]===sc);const o
  dev.classList.toggle('big',ST.big);dev.classList.toggle('calm',ST.calm);$('#clock').textContent=fm(ST.now);
  let html;if(sc==='alert')html=vAlert();else if(sc.startsWith('step-'))html=vStep(+sc.slice(5));else if(sc==='done')html=vDone();
  else html={today:vToday,log:vLog,care:vCare,family:vFamily,settings:vSettings,report:vReport}[sc]();
- app.innerHTML=`<section class="scr ${flow?'flow ':''}${sc==='alert'?'alert pop':keepScroll?'':'enter'}">${html}</section>`;
+ dev.classList.toggle('tabscr',!flow);
+ app.innerHTML=`<section class="scr ${flow?'flow ':''}${sc==='alert'?'alert pop':keepScroll?'':'enter'}">${flow?'':AURA}${html}</section>`;
  const s=app.querySelector('.scr');s.scrollTop=y;nav.textContent=TITLE[sc]||'';nav.classList.toggle('on',y>44&&!!TITLE[sc]);
  tabs.hidden=flow;tabs.innerHTML=TABS.map(t=>`<button data-go="${t[0]}"${t[0]===sc?' aria-current="page"':''}>${IC[t[0]]}${t[1]}</button>`).join('');
  document.querySelectorAll('#ptimes button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===ST.now));
@@ -430,13 +482,15 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
  else if(a==='callhosp')toast('示範：這裡會撥給醫院眼科');
  else if(a==='send')toast('示範：已傳送到醫院眼科');
  else if(a==='reset'){ST=fresh();save();S.scr='today';render();toast('示範資料已重設')}
- else if(a==='seg'){const v=b.dataset.v;ST[b.dataset.k]=isNaN(v)?v:+v;save();render(true)}
+ else if(a==='seg'){const v=b.dataset.v;ST[b.dataset.k]=isNaN(v)?v:+v;save();applyTheme();render(true)}
+ else if(a==='theme'){ST.theme=b.dataset.v;save();applyTheme();render(true)}
  else if(a==='sw'){ST[b.dataset.k]=!ST[b.dataset.k];save();render(true)}});
 $('#ptimes').innerHTML=TIMES.map(t=>`<button data-act="time" data-v="${t[1]}">${t[0]}</button>`).join('');
 function fit(){const s=innerWidth<=500?1:Math.min(1,(innerHeight-48)/894,(innerWidth-48)/422);document.documentElement.style.setProperty('--s',s)}
 addEventListener('resize',fit);fit();
 const h=location.hash.slice(1),ok=['today','log','care','family','settings','report','alert','done','step-1','step-2','step-3','step-4','step-5','step-6'];
-S.scr=ok.includes(h)?h:'today';render();
+S.scr=ok.includes(h)?h:'today';applyTheme();render();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(ST.theme==='auto'){applyTheme();render(true)}});
 }
 </script>
 </body>

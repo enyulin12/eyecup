@@ -68,6 +68,8 @@ h1,h2,h3,p{margin:0}
 .head{display:flex;align-items:flex-end;gap:8px}.head>div:first-child{flex:1}
 .hbtn{display:flex;gap:8px;flex:none}
 .hgrp .head{align-items:center;margin-top:2px}.hgrp .lt{flex:1}
+.hgrp{padding-left:16px}/* page titles line up with the text inside the cards (card padding 16), like the section titles */
+.hgrp .chip{margin-left:-16px}/* buttons (示範時間 pill) stay on the card edge; only text is inset */
 .duo .btn{padding-left:12px;padding-right:12px}
 .thm{display:flex;background:var(--card);border-radius:22px;padding:2px;gap:2px;height:44px}
 .thm button{width:44px;height:40px;border-radius:20px;display:grid;place-items:center;color:var(--muted)}
@@ -132,14 +134,35 @@ h1,h2,h3,p{margin:0}
 .tl div{background:var(--card);border-radius:16px;padding:10px 4px;text-align:center;display:flex;flex-direction:column;gap:2px;align-items:center}
 .tl b{font-size:var(--fs-s);font-weight:600}.tl span{font-size:var(--fs-s);color:var(--muted)}
 .tl .now{box-shadow:inset 0 0 0 3px var(--ink)}
-/* 今天 X / 4 次: title, progress track and the 4 time tiles sit together in one white card (12/9). Inside it the track is flat (no glass) and the tiles are a light grey fill */
-.tday{gap:14px}.tday>h2{font-size:var(--fs-t2);line-height:var(--lh-t2);font-weight:700}
-.tday .wcbar{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;height:40px;padding:0 18px}
-.tday .wcbar>b{background:var(--fill)}
-.tday .wcbar s:not(.on){background:var(--card);color:var(--ink);box-shadow:0 0 0 1.5px var(--line),0 2px 6px rgba(0,0,0,.10)}
-.tday .wcbar s.on{box-shadow:0 0 0 2.5px var(--card)}.tday .wcbar s:not(.on) path{fill:var(--ink)}
-.tday .tl div{background:var(--fill)}
-.tday .wcbar s.nx{animation-name:nxc}@keyframes nxc{50%{box-shadow:0 0 0 1.5px var(--line),0 0 0 8px color-mix(in srgb,var(--blue) 35%,transparent)}}/* "next" pulse in 照護藍 (white halo can't be seen on a white card) */
+/* 今天 X / 4 次 (12/9): one white card; the progress track and the 4 dose times are ONE row (qrow): time / circle on the track / status per column, circles centred in their column */
+/* 家人 page profile = white contact card (Apple Contacts / Health type scale): avatar 60, name Title 3 bold 22/28, condition Subheadline 15/20 regular, detail Footnote 13/18 regular grey */
+.prof{flex-direction:row;align-items:center;gap:16px;padding:16px 20px 16px 16px}
+.prof .av{width:60px;height:60px;border-radius:50%;flex:none;overflow:hidden;background:var(--blue)}.prof .av svg{display:block;width:100%;height:100%}
+.prof .pi{min-width:0;display:flex;flex-direction:column}
+.prof .pn{font-size:22px;line-height:28px;font-weight:700;letter-spacing:-.2px;display:flex;align-items:baseline;gap:8px}
+.prof .ptag{font-size:13px;line-height:18px;font-weight:400;letter-spacing:0;color:var(--muted)}/* "家人" demoted from page title to a small grey tag */
+.prof .ps{font-size:15px;line-height:20px;font-weight:400;color:var(--ink);margin-top:2px}
+.prof .pm{font-size:13px;line-height:18px;font-weight:400;color:var(--muted)}
+.big .prof .pn{font-size:var(--fs-t2);line-height:var(--lh-t2)}.big .prof .ps{font-size:var(--fs-s);line-height:var(--lh-s)}.big .prof .pm{font-size:var(--fs-s);line-height:var(--lh-s)}
+/* 家人 page uses the same card: header row = grey label left, grey "08:05 更新" right; eye-feeling line under a hairline */
+.tdh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.tdh span{font-size:13px;line-height:18px;color:var(--muted)}
+.tdf{font-size:var(--fs-s);line-height:var(--lh-s);color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.tday{gap:10px}.tday>h2,.tdh h2{font-size:var(--fs-s);line-height:var(--lh-s);font-weight:600;color:var(--muted)}/* "今天 X / 4 次" is a small grey label; the row below carries the information */
+.qrow{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));--qy:calc(8px + var(--lh-s) + 6px + 15px)}
+.qrow::before,.qrow .qf{content:'';position:absolute;left:12.5%;top:var(--qy);height:6px;margin-top:-3px;border-radius:3px}
+.qrow::before{right:12.5%;background:var(--fill)}
+.qrow .qf{background:var(--blue);transition:width 800ms var(--dec)}
+.qc{position:relative;z-index:1;margin:0 3px;padding:8px 0 10px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.qc b{font-size:var(--fs-s);line-height:var(--lh-s);font-weight:600}
+.qc span{font-size:var(--fs-s);line-height:var(--lh-s);color:var(--muted)}
+.qc s{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;text-decoration:none;font-size:14px;font-weight:700;background:var(--card);color:var(--ink);box-shadow:0 0 0 1.5px var(--line),0 2px 6px rgba(0,0,0,.10)}
+.qc s svg{width:16px;height:16px}.qc.f s path{fill:var(--ink)}
+.qc.d s{background:var(--blue);color:#000;box-shadow:0 0 0 3px var(--card)}
+.qc.m s{background:var(--orange);color:#000;box-shadow:0 0 0 3px var(--card)}
+.qc.l s{background:var(--red);color:#000;box-shadow:0 0 0 3px var(--card)}.qc.l span{color:var(--tx-red);font-weight:600}
+.qc.now{box-shadow:inset 0 0 0 2.5px var(--ink)}.qc.now span{color:var(--ink);font-weight:600}
+.qc.now.f s{animation:nxc 1.8s ease-in-out infinite}.calm .qc.now s{animation:none}
+@keyframes nxc{50%{box-shadow:0 0 0 1.5px var(--line),0 0 0 8px color-mix(in srgb,var(--blue) 35%,transparent)}}/* "now" pulse in 照護藍 */
 .tl i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#000}
 .tl .d i{background:var(--blue)}.tl .m i{background:var(--orange)}.tl .l i{background:var(--red)}.tl .l span{color:var(--tx-red);font-weight:600}.tl .f i{border:1.5px solid var(--line)}
 .demo{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
@@ -149,6 +172,26 @@ h1,h2,h3,p{margin:0}
 .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .opts button{min-height:52px;border-radius:26px;background:var(--fill);font-weight:600}
 .opts button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* 今天 > eye comfort: 5-step drag slider, 很不舒服 left → 很舒服 right (same direction as the dose row above).
+   Headline = Title 3 bold (20/25), current level = Body semibold (17/22) at the right, end labels = Footnote grey.
+   Track = light fill; the part left of the knob takes the level colour (0–1 陪伴橘, 2–4 照護藍); white iOS-style knob. */
+.fq{padding:20px 16px 14px;gap:6px}
+.fqh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.fqh p{font-size:20px;line-height:25px;font-weight:700;letter-spacing:-.2px}
+.fqv{font-size:17px;line-height:22px;font-weight:600;white-space:nowrap}.fq.un .fqv{font-size:15px;line-height:20px;font-weight:400;color:var(--muted)}
+.fsl{height:52px;padding:0 14px;display:flex;align-items:center;touch-action:pan-y;cursor:pointer;border-radius:26px;outline:none;-webkit-tap-highlight-color:transparent}
+.fsl:focus-visible{box-shadow:inset 0 0 0 2.5px var(--ink)}
+.ftr{position:relative;flex:1;height:6px;border-radius:3px;background:var(--fill)}
+.ff{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--fc)}
+.ftr b{position:absolute;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:color-mix(in srgb,var(--ink) 22%,transparent)}
+.ftr b.in{background:rgba(255,255,255,.85)}
+.fth{position:absolute;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 3px 8px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.12)}
+.fsl:not(.drag) .ff{transition:width 180ms var(--std)}.fsl:not(.drag) .fth{transition:left 180ms var(--std)}
+.fsl.drag .fth{transform:scale(1.08)}
+.fends{display:flex;justify-content:space-between;padding:0 4px;font-size:13px;line-height:18px;color:var(--muted)}
+.fq>.note,.fq>.warn{margin-top:10px}
+.big .fqh p{font-size:var(--fs-t2);line-height:var(--lh-t2)}.big .fqv{font-size:var(--fs-b);line-height:var(--lh-b)}.big .fends{font-size:var(--fs-s);line-height:var(--lh-s)}
+.big .fsl{height:60px}.big .fth{width:34px;height:34px;margin:-17px 0 0 -17px}.big .fsl{padding:0 17px}
 .warn{background:var(--orange-soft)}.warn-red{background:var(--red-soft)}.warn-red .t2{color:var(--tx-red)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border-radius:22px;padding:3px;gap:3px}
 .seg button{min-height:44px;border-radius:19px;font-weight:600}.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.15)}
@@ -352,6 +395,7 @@ h1,h2,h3,p{margin:0}
 .sthd .num{font-size:40px;line-height:46px;font-weight:700;margin:2px 0}
 .sthd .num small{font-size:var(--fs-b);line-height:var(--lh-b);font-weight:600;color:var(--muted);margin-left:6px}
 .sthd .num.low{color:var(--orange)}
+.stat>.sthd+.cal,.stat>.sthd+.wks{border-top:1px solid var(--line);padding-top:16px}/* 月／整個療程: light grey hairline between the numbers and the calendar / week list */
 .big .sthd .num{font-size:52px;line-height:58px}
 .calm .mon{transition:none}
 .lgd{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin-top:10px}
@@ -437,10 +481,14 @@ const WK='日一二三四五六';
 const key=d=>(d.getMonth()+1)+'/'+d.getDate();
 /* demo misses by day offset (0 = day after surgery). Days 0–6 (= "2 週前" on 紀錄 > 週) are a poor week on purpose: 12 missed, 57% */
 const MISS=Object.fromEntries([[0,[3]],[1,[1,3]],[2,[1,3]],[3,[0,3]],[4,[2,3]],[5,[3]],[6,[1,3]],[8,[1]],[12,[3]],[16,[3]],[18,[1]]].map(([o,v])=>[key(new Date(+START+o*DAY)),v]));
-const feelOf=i=>i<2?2:i<6?1:i===12?1:0;
-const FEEL=['好多了','差不多','不舒服'];
-let ST;const fresh=()=>({now:485,taken:{},feel:null,justDone:null,snooze:10,rest:60,voice:true,big:false,calm:matchMedia('(prefers-reduced-motion: reduce)').matches,way:'both',sync:true,famSms:true,theme:'auto'});
+/* eye comfort, 5 levels: 0 = 很不舒服 … 4 = 很舒服. Slider runs left → right like the dose row; charts put 很舒服 on top. 0–1 show in 陪伴橘. */
+const FEEL=['很不舒服','不太舒服','普通','舒服','很舒服'],FR=[4,3,2,1,0];
+const feelOf=i=>i<1?0:i<3?1:i<6?2:i===12?2:i<10?3:i%3===1?3:4;
+const fcol=v=>v<=1?'var(--orange)':'var(--blue)';
+let ST;const fresh=()=>({now:485,taken:{},feel:null,fs:5,justDone:null,snooze:10,rest:60,voice:true,big:false,calm:matchMedia('(prefers-reduced-motion: reduce)').matches,way:'both',sync:true,famSms:true,theme:'auto'});
 try{ST=Object.assign(fresh(),JSON.parse(localStorage.getItem('eyecup')||'{}'))}catch(e){ST=fresh()}ST.justDone=null;
+/* older saves used 3 levels (0 好多了 / 1 差不多 / 2 不舒服): move them onto the 5-level scale once */
+if(ST.fs!==5){if(ST.feel!=null)ST.feel=[3,2,1][ST.feel];if(ST.feel===undefined)ST.feel=null;ST.fs=5}
 const save=()=>{try{localStorage.setItem('eyecup',JSON.stringify(ST))}catch(e){}};
 const S={scr:'today',range:'w',sel:null,showTimes:false,left:60,timer:null};
 /* status of a dose at the demo time */
@@ -500,6 +548,24 @@ function applyTheme(){const r=document.documentElement;if(ST.theme==='auto')dele
  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=effTheme()==='dark'?'#000000':'#F3F9FC';
  document.querySelectorAll('#pthm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===effTheme()))}
 /* liquid-glass progress: brand liquid fills one quarter of the glass tube per dose */
+/* 今天 card (12/9): progress track and the 4 dose times merged into one row. Each dose = one column (time / circle on the track / status), circles centred over their column.
+   The blue fill runs along the day up to the latest dose that has started (due, done, late or missed). Circle: ✓ done (照護藍), ！ missed (陪伴橘) or late (警示紅), otherwise 1 2 3 ★ */
+const qrow=(f,dueLab='現在')=>{const n=takenN(),last=DOSE.reduce((a,x,i)=>st(x)!=='later'?i:a,-1);
+ const cols=DOSE.map((x,i)=>{const s=st(x),k=s==='done'?'d':s==='late'?'l':s==='missed'?'m':'f',isNow=f&&f.t===x.t;
+  return `<div class="qc ${k}${isNow?' now':''}"><b>${fm(x.t)}</b><s aria-hidden="true">${k==='d'?(i===3?STAR:CK):k==='m'||k==='l'?'！':(i===3?STAR:i+1)}</s><span>${s==='done'?'已點':s==='due'?dueLab:s==='late'?'晚了':s==='missed'?'漏點':'稍後'}</span></div>`}).join('');
+ return `<div class="qrow" role="progressbar" aria-label="今天點藥進度" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${n}" aria-valuetext="今天 ${n} / 4 次"><i class="qf" style="width:${last>0?last/3*75:0}%"></i>${cols}</div>`};
+/* 家人頁 avatar: cartoon grandma in line art, palette only (照護藍 background, white face/hair, black lines, 陪伴橘 cardigan, cheeks = 陪伴橘 with transparency) */
+const GRANDMA=`<svg viewBox="0 0 64 64"><defs><clipPath id="avc"><circle cx="32" cy="32" r="32"/></clipPath></defs><g clip-path="url(#avc)" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<rect width="64" height="64" fill="#66B8DE" stroke="none"/>
+<path d="M11 66c1-11 9-16 21-16s20 5 21 16z" fill="#FFAD66"/><path d="M27 50l5 6 5-6" fill="#fff"/>
+<circle cx="32" cy="12.5" r="6" fill="#fff"/>
+<path d="M15.5 34c-1-11 6-19 16.5-19s17.5 8 16.5 19c-1 3-2.5 4-4 4H19.5c-1.5 0-3-1-4-4z" fill="#fff"/>
+<path d="M20 35c0-8 5-13 12-13s12 5 12 13c0 8-5.5 13-12 13s-12-5-12-13z" fill="#fff"/>
+<path d="M21 27c4-1 8-3 11-6 3 3 7 5 11 6" fill="none"/>
+<circle cx="26.5" cy="35" r="4.2" fill="none"/><circle cx="37.5" cy="35" r="4.2" fill="none"/><path d="M30.7 35h2.6" fill="none"/>
+<path d="M25 35.6q1.5-1.6 3 0M36 35.6q1.5-1.6 3 0" fill="none" stroke-width="1.5"/>
+<circle cx="23.5" cy="41.5" r="2.4" fill="#FFAD66" fill-opacity=".75" stroke="none"/><circle cx="40.5" cy="41.5" r="2.4" fill="#FFAD66" fill-opacity=".75" stroke="none"/>
+<path d="M29 42.5q3 2.6 6 0" fill="none"/></g></svg>`;
 const CK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const STAR='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z" fill="#000"/></svg>';
 const wcbar=n=>`<div class="wcbar" role="progressbar" aria-label="今天點藥進度" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${n}" aria-valuetext="今天 ${n} / 4 次"><b><i style="width:${n*25}%"></i>${[1,2,3,4].map(k=>`<s class="${k<=n?'on':''}${k===n+1?' nx':''}${k===4?' goal':''}" style="left:${k===4?100:k*25}%">${k===4?STAR:(k<=n?CK:k)}</s>`).join('')}</b></div>`;
@@ -507,7 +573,7 @@ const wcbar=n=>`<div class="wcbar" role="progressbar" aria-label="今天點藥�
 const ORB=(lg)=>`<div class="orb${lg?' lg':''}" aria-hidden="true"><svg viewBox="0 0 100 100"><ellipse cx="70" cy="80" rx="9" ry="4" fill="rgba(255,255,255,.55)" transform="rotate(-35 70 80)"/><path d="M31 51l13 13 26-28" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="80" style="animation:draw 600ms 350ms var(--dec) both"/></svg></div>`;
 const BADGE=ORB();
 const thm=v=>{const e=effTheme();return `<div class="thm${v?' v':''}" role="group" aria-label="外觀"><button data-act="theme" data-v="light" aria-pressed="${e==='light'}" aria-label="淺色模式">${IC.sun}</button><button data-act="theme" data-v="dark" aria-pressed="${e==='dark'}" aria-label="深色模式">${IC.moon}</button></div>`};
-const head=(date,title)=>`<div class="hgrp"><p class="date">${date}</p><div class="head"><h1 class="lt">${title}</h1></div></div>`;
+const head=(date,title)=>`<div class="hgrp">${date?`<p class="date">${date}</p>`:''}<div class="head"><h1 class="lt">${title}</h1></div></div>`;
 const cur=()=>focus()||upcoming()||DOSE[1];
 const STEPS=d=>[
  {h:'先確認是這一瓶',b:`拿出${CAP[d][0]}的「${d}」。看瓶身上的藥名，確定了再開始。`,ill:'s1'},
@@ -534,19 +600,19 @@ function vToday(){const f=focus(),u=upcoming(),jd=ST.justDone!=null?DOSE.find(x=
   <p class="note">明天 08:00 抗生素。07:55 ${way()}提醒你。</p></div>`;
  else hero=`<div class="card hero glass"><div class="top"><span class="pill p-next">今天結束了</span></div><p class="t1">明天 08:00 抗生素</p><p class="note">今天 ${takenN()} / 4 次。明天 07:55 ${way()}提醒你。</p></div>`;
  const ban=jd?`<div class="banner glass" role="status"><span class="ck">✓</span><p><b>${fm(jd.t)} ${jd.d} 已記錄</b><br><span class="sub">${u?'下一次 '+fm(u.t)+'，'+fm(u.t-5)+' '+way()+'提醒你':'今天都點完了'}</span></p><button data-act="undo">按錯了</button></div>`:'';
- const tl=DOSE.map(x=>{const s=st(x),k=s==='done'?'d':s==='late'?'l':s==='missed'?'m':'f',isNow=f&&f.t===x.t;
-  return `<div class="${k}${isNow?' now':''}"><b>${fm(x.t)}</b><i aria-hidden="true">${k==='d'?'✓':k==='m'||k==='l'?'！':''}</i><span>${s==='done'?'已點':s==='due'?'現在':s==='late'?'晚了':s==='missed'?'漏點':'稍後'}</span></div>`}).join('');
- const feel=`<div class="card"><div class="chead">眼睛感覺<span class="tm">每天按一下就好</span></div><p class="t2">今天眼睛感覺如何？</p>
-  <div class="opts">${FEEL.map((x,i)=>`<button data-act="feel" data-v="${i}" aria-pressed="${ST.feel===i}">${x}</button>`).join('')}</div>
-  ${ST.feel===2?`<div class="card warn" style="padding:14px"><p class="hd wi">${IC.warn}如果有下面情況，請馬上聯絡醫院</p><p class="sub" style="color:var(--ink)">視力突然變差、眼睛痛、看到閃光或像黑幕遮住。</p><button class="btn pri" data-act="callhosp">打電話給醫院眼科</button></div>`:ST.feel!=null?'<p class="note">已記錄，會畫在「紀錄」的眼睛感覺圖上。</p>':''}</div>`;
+ const fv=ST.feel,fp=(fv==null?2:fv)*25;
+ const feel=`<div class="card fq${fv==null?' un':''}" style="--fc:${fv==null?'var(--fill)':fcol(fv)}"><div class="fqh"><p>今天眼睛舒適程度</p><span class="fqv">${fv==null?'還沒填':FEEL[fv]}</span></div>
+  <div class="fsl" role="slider" tabindex="0" aria-label="今天眼睛舒適程度，左右拖拉" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${fv==null?2:fv}" aria-valuetext="${fv==null?'還沒填':FEEL[fv]}"><div class="ftr"><i class="ff" style="width:${fv==null?0:fp}%"></i>${FEEL.map((_,i)=>`<b style="left:${i*25}%"${fv!=null&&i<=fv?' class="in"':''}></b>`).join('')}<span class="fth" style="left:${fp}%"></span></div></div>
+  <div class="fends" aria-hidden="true"><span>${FEEL[0]}</span><span>${FEEL[4]}</span></div>
+  ${fv===0?`<div class="card warn" style="padding:14px"><p class="hd wi">${IC.warn}如果有下面情況，請馬上聯絡醫院</p><p class="sub" style="color:var(--ink)">視力突然變差、眼睛痛、看到閃光或像黑幕遮住。</p><button class="btn pri" data-act="callhosp">打電話給醫院眼科</button></div>`:fv!=null?'<p class="note">已記錄，會畫在「紀錄」的舒適程度圖上。</p>':''}</div>`;
  return `<div class="hgrp tg"><div class="lcol">
   <div><button class="chip" data-act="times" aria-expanded="${S.showTimes}">示範時間 ${fm(ST.now)} ${S.showTimes?'▴':'▾'}</button>
   ${S.showTimes?`<div class="demo" style="margin-top:8px">${TIMES.map(t=>`<button data-act="time" data-v="${t[1]}" aria-pressed="${ST.now===t[1]}">${t[0]}</button>`).join('')}</div>`:''}</div>
   <div class="ttl"><p class="date">${TODAY.getMonth()+1}月${TODAY.getDate()}日 星期${WK[TODAY.getDay()]}</p><h1 class="lt">今天</h1></div></div>
   <div class="rcol"><button class="gear" data-go="settings" aria-label="設定">${IC.gear}</button>${thm(true)}</div></div>
- <div class="poc" role="group" aria-label="右眼白內障術後第 ${POSTOP} 天"><span class="pe">${IC.care}</span><span class="pt"><b>右眼</b><small>白內障術後</small></span><span class="pd">第<b>${POSTOP}</b>天</span></div>
+ <div class="poc" role="group" aria-label="右眼術後第 ${POSTOP} 天"><span class="pe">${IC.care}</span><span class="pt"><b>右眼術後</b></span><span class="pd">第<b>${POSTOP}</b>天</span></div>
  ${ban}${hero}
- <div class="card tday"><h2>今天 ${takenN()} / 4 次</h2>${wcbar(takenN())}<div class="tl">${tl}</div></div>
+ <div class="card tday"><h2>今天 ${takenN()} / 4 次</h2>${qrow(f)}</div>
  ${feel}`}
 function vLog(){const b=buckets(),R=S.range,sel=S.sel!=null&&b[S.sel]&&!b[S.sel].pre?b[S.sel]:null;
  const data=b.filter(x=>!x.pre),tk=data.reduce((a,x)=>a+x.tk,0),tot=data.reduce((a,x)=>a+x.tot,0),ms=tot-tk;
@@ -583,38 +649,38 @@ function vLog(){const b=buckets(),R=S.range,sel=S.sel!=null&&b[S.sel]&&!b[S.sel]
     <span class="ms">${x.miss?`<i></i>漏了 ${x.miss} 次：${x.missT.join('、')}`:'都有點'}</span></div>`}).join('')}</div>`}
  const fv=R==='w'?null:(R==='c'?b.flatMap(x=>x.feels):data.map(x=>x.feel));
  let feel;
- if(R==='w')feel=`<div class="card"><div class="chead">眼睛感覺<span class="tm">每天在「今天」頁按的</span></div>
-  <div class="feel" style="grid-template-columns:56px repeat(7,minmax(0,1fr));padding-right:8px">${FEEL.map((n,row)=>`<span class="lab">${n}</span>`+b.map(x=>`<span class="c">${x.feel===row?'<i></i>':''}</span>`).join('')).join('')}</div>
-  <p class="note">${S.wk?'那週':'這週'}大多是「${FEEL[mode(b.map(x=>x.feel))]}」。</p></div>`;
- else{const c=[0,0,0];fv.forEach(v=>v!=null&&c[v]++);const mx=Math.max(1,...c);
-  feel=`<div class="card"><div class="chead">眼睛感覺<span class="tm">一共 ${c[0]+c[1]+c[2]} 天有填</span></div>
-  <div class="fc">${FEEL.map((n,i)=>`<span>${n}</span><span class="tr"><i style="width:${c[i]/mx*100}%;${i===2?'background:var(--orange)':''}"></i></span><b>${c[i]} 天</b>`).join('')}</div></div>`}
+ if(R==='w'){const md=mode(b.map(x=>x.feel));feel=`<div class="card"><div class="chead">眼睛舒適程度<span class="tm">在「今天」頁拖拉記錄</span></div>
+  <div class="feel" style="grid-template-columns:60px repeat(7,minmax(0,1fr));padding-right:8px">${FR.map(row=>`<span class="lab">${FEEL[row]}</span>`+b.map(x=>`<span class="c">${x.feel===row?`<i style="background:${fcol(row)}"></i>`:''}</span>`).join('')).join('')}</div>
+  <p class="note">${md<0?(S.wk?'那週':'這週')+'還沒有紀錄。':`${S.wk?'那週':'這週'}大多是「${FEEL[md]}」。`}</p></div>`}
+ else{const c=[0,0,0,0,0];fv.forEach(v=>v!=null&&c[v]++);const mx=Math.max(1,...c);
+  feel=`<div class="card"><div class="chead">眼睛舒適程度<span class="tm">一共 ${c.reduce((a,x)=>a+x,0)} 天有填</span></div>
+  <div class="fc">${FR.map(i=>`<span>${FEEL[i]}</span><span class="tr"><i style="width:${c[i]/mx*100}%;background:${fcol(i)}"></i></span><b>${c[i]} 天</b>`).join('')}</div></div>`}
  const mt={};days(START,TODAY).forEach(x=>x.r&&x.r.miss.forEach(t=>mt[t]=(mt[t]||0)+1));
  const worst=Object.entries(mt).sort((a,b)=>b[1]-a[1])[0];
- return `${head(`右眼術後第 ${POSTOP} 天`,'紀錄')}
+ return `${head('','紀錄')}
  <div class="seg" role="group" aria-label="期間">${[['w','週'],['m','月'],['c','整個療程']].map(x=>`<button data-act="range" data-v="${x[0]}" aria-pressed="${R===x[0]}">${x[1]}</button>`).join('')}</div>
  ${R==='w'?wcard:`<div class="card stat">${sthd(`按時點藥 · ${sel?'那一天':R==='m'?'術後到今天':'整個療程'}`,pct,show.tk,show.tot,`${sel?dayLab(sel.d):key(START)+' – '+key(TODAY)+(R==='c'?` · 術後 ${b.length} 週`:'')} · ${missLine}`)}
   ${viz}</div>`}
  ${feel}
  <div class="card"><div class="chead">提醒你注意</div><p>${worst?`最常漏的是 <b>${fm(+worst[0])}</b> 那一次（${worst[1]} 次）。`:'目前沒有漏點。'}</p></div>
  <div class="card"><div class="chead">給醫師看<span class="tm">${ST.sync?'今天 '+fm(Math.min(ST.now,1439))+' 已同步':'未開啟同步'}</span></div>
-  <p>${ST.sync?'點藥紀錄和眼睛感覺會同步到醫院眼科，回診時醫師可以直接看。':'在設定開啟「同步給醫師」，回診時醫師就能看到紀錄。'}</p>
-  <button class="btn sec2" data-go="report">看回診報告</button></div>`}function mode(a){const c=[0,0,0];a.forEach(v=>v!=null&&c[v]++);return c.indexOf(Math.max(...c))}
+  <p>${ST.sync?'點藥紀錄和眼睛舒適程度會同步到醫院眼科，回診時醫師可以直接看。':'在設定開啟「同步給醫師」，回診時醫師就能看到紀錄。'}</p>
+  <button class="btn sec2" data-go="report">看回診報告</button></div>`}function mode(a){const c=[0,0,0,0,0];a.forEach(v=>v!=null&&c[v]++);const m=Math.max(...c);return m?c.lastIndexOf(m):-1}
 function vReport(){const ds=days(START,TODAY).filter(x=>x.r),tk=ds.reduce((a,x)=>a+x.r.tk,0),tot=ds.reduce((a,x)=>a+x.r.tot,0);
- const miss=ds.flatMap(x=>x.r.miss.map(t=>key(x.d)+' '+fm(t)));const fc=[0,0,0];ds.forEach(x=>x.r.feel!=null&&fc[x.r.feel]++);
+ const miss=ds.flatMap(x=>x.r.miss.map(t=>key(x.d)+' '+fm(t)));const fc=[0,0,0,0,0];ds.forEach(x=>x.r.feel!=null&&fc[x.r.feel]++);
  return `<div class="steph"><button class="back" data-go="log">‹ 紀錄</button></div>
  <div><p class="date">${key(START)} – ${key(TODAY)} · 右眼白內障術後</p><h1 class="lt">回診報告</h1></div>
  <div class="list"><div class="row kv"><span>按時點藥</span><b>${tk} / ${tot} 次（${Math.round(tk/tot*100)}%）</b></div>
   <div class="row kv"><span>漏點</span><b>${miss.length} 次</b></div>
   <div class="row kv" style="align-items:flex-start"><span>漏點時間</span><b>${miss.join('<br>')||'沒有'}</b></div>
-  <div class="row kv"><span>眼睛感覺</span><b>好多了 ${fc[0]} 天<br>差不多 ${fc[1]} 天<br>不舒服 ${fc[2]} 天</b></div>
+  <div class="row kv"><span>眼睛舒適程度</span><b>${FR.filter(i=>fc[i]).map(i=>`${FEEL[i]} ${fc[i]} 天`).join('<br>')||'還沒有紀錄'}</b></div>
   <div class="row kv"><span>用藥</span><b>類固醇、抗生素<br>各一天 2 次</b></div></div>
  <p class="foot">這份報告由病人在 App 自己記錄，給醫師參考，不是醫療紀錄。</p>
  <div style="margin-top:auto;display:grid;gap:12px"><button class="btn pri" data-act="send">傳給醫院眼科</button></div>`}
 function vCare(){const tips=[['不要揉眼睛，也不要壓眼睛','點藥器的墊子只輕靠在眉下和頰骨。'],['睡覺時戴護眼罩','依醫師指示，通常是術後頭幾晚。'],['洗澡洗頭時，別讓水和肥皂進眼睛','術後隔天可以洗澡，水不要直接沖臉。'],['術後 2 天內不要彎腰、頭低於腰','會讓眼壓升高。'],['7–10 天內不做跑步、騎車、打球','等醫師說可以再開始。'],['2 週內不要游泳','減少感染和刺激。']];
  const drops=[['點藥前先洗手',''],['瓶口不要碰到眼睛和睫毛','長輩點藥時，一半以上會碰到（An 2014）。'],['點完閉眼，輕壓眼頭 1–2 分鐘','讓藥留在眼睛裡。'],['兩種藥之間隔 3–5 分鐘','避免第二種把第一種沖掉。']];
  const li=a=>a.map((x,i)=>`<div class="row tip"><span class="n">${i+1}</span><div><p class="hd">${x[0]}</p>${x[1]?`<p class="sub">${x[1]}</p>`:''}</div></div>`).join('');
- return `${head('白內障術後照護','護眼')}
+ return `${head('','護眼')}
  <div class="card warn"><p class="t2 wi">${IC.warn}這些情況，馬上聯絡醫院</p>
   <p>視力突然變差<br>眼睛痛，吃止痛藥也沒改善<br>看到閃光、像黑幕遮住，或突然很多飛蚊</p>
   <button class="btn pri" data-act="callhosp">打電話給醫院眼科</button></div>
@@ -623,15 +689,16 @@ function vCare(){const tips=[['不要揉眼睛，也不要壓眼睛','點藥器�
  <div class="sec"><h2>正常的恢復</h2><div class="card"><p>剛開始看東西模糊，約 2–3 週會穩定。</p><p>眼白發紅，幾天內會退。</p><p>沙沙的異物感，大約一週會好。</p></div></div>
  <p class="foot">資料：美國眼科醫學會（AAO）白內障術後與點藥說明；An 2014。每個人情況不同，請以你的醫師指示為準。</p>`}
 function vFamily(){const f=focus(),late=f?ST.now-f.t:0;
- const tl=DOSE.map(x=>{const s=st(x),k=s==='done'?'d':s==='late'?'l':s==='missed'?'m':'f';return `<div class="${k}${f&&f.t===x.t?' now':''}"><b>${fm(x.t)}</b><i aria-hidden="true">${k==='d'?'✓':k==='m'||k==='l'?'！':''}</i><span>${s==='done'?'已點':s==='due'?'該點':s==='late'?'晚了':s==='missed'?'漏點':'稍後'}</span></div>`}).join('');
 
  const alertCard=f?(st(f)==='late'?`<div class="card warn-red"><p class="t2 wi">${IC.warn}${fm(f.t)} ${f.d}還沒點</p><p>已經晚了 ${ago(late)}。</p>
    <button class="btn pri" data-act="nudge">提醒奶奶點藥</button><button class="btn sec2" data-act="call">打電話給奶奶</button></div>`
   :`<div class="card"><p class="t2">${fm(f.t)} 該點了</p><p class="sub">奶奶點好後，這裡會變成 ✓。</p><button class="btn sec2" data-act="nudge">提醒奶奶點藥</button></div>`)
   :`<div class="card"><p class="t2">✓ 目前都有按時點</p><p class="sub">${upcoming()?'下一次 '+fm(upcoming().t)+' '+upcoming().d:'今天都點完了'}</p></div>`;
- return `${head('家人手機上看到的畫面','奶奶')}
- <div class="card glass"><div class="chead">今天 ${takenN()} / 4 次<span class="tm">${fm(ST.now)} 更新</span></div>${wcbar(takenN())}<div class="tl">${tl}</div>
-  <p class="sub">眼睛感覺：${ST.feel!=null?'「'+FEEL[ST.feel]+'」':'今天還沒填'}</p></div>
+ return `<div class="hgrp"><p class="date">家人手機上看到的畫面</p></div>
+ <div class="card prof" role="group" aria-label="家人：奶奶的個人資訊"><span class="av" aria-hidden="true">${GRANDMA}</span><div class="pi"><p class="pn">奶奶<span class="ptag">家人</span></p>
+  <p class="ps">右眼白內障術後第 ${POSTOP} 天</p><p class="pm">手術 ${key(SURG)} · 每天點 4 次</p></div></div>
+ <div class="card tday"><div class="tdh"><h2>今天 ${takenN()} / 4 次</h2><span>${fm(ST.now)} 更新</span></div>${qrow(f,'該點')}
+  <p class="tdf">眼睛舒適程度：${ST.feel!=null?'「'+FEEL[ST.feel]+'」':'今天還沒填'}</p></div>
  ${alertCard}
  <div class="list"><button class="row sw" role="switch" data-act="sw" data-k="famSms" aria-checked="${ST.famSms}"><span>晚 30 分鐘沒點，傳簡訊給我</span><span class="tr"></span></button></div>
  <p class="foot">平常不打擾；只有晚了 30 分鐘還沒點，才會通知你。</p>`}
@@ -644,7 +711,7 @@ function vSettings(){const seg=(k,vals,lab)=>`<div class="seg" role="group">${va
  <div class="sec"><h2>外觀</h2><div class="card">${seg('theme',['auto','light','dark'],['跟手機','淺色','深色'])}<p class="sub">展示時可以直接切換淺色和深色。</p></div></div>
  <div class="sec"><h2>聲音與顯示</h2><div class="list">${sw('voice','語音朗讀')}${sw('big','字更大')}${sw('calm','減少動態效果')}</div>
   <p class="foot">「字更大」模擬 iPhone 的更大字級（內文 28 pt）。「減少動態效果」也會跟著手機設定。</p></div>
- <div class="sec"><h2>醫師</h2><div class="list">${sw('sync','同步給醫師')}</div><p class="foot">開啟後，點藥紀錄和眼睛感覺會同步到醫院眼科（示範，沒有真的傳送）。</p></div>
+ <div class="sec"><h2>醫師</h2><div class="list">${sw('sync','同步給醫師')}</div><p class="foot">開啟後，點藥紀錄和眼睛舒適程度會同步到醫院眼科（示範，沒有真的傳送）。</p></div>
  <div class="sec"><h2>示範</h2><div class="list"><button class="row" data-go="alert">跳出點藥提醒<span class="chev">›</span></button><button class="row" data-act="reset">重設示範資料<span class="chev">›</span></button></div></div>`}
 function vAlert(){const n=cur();
  return `<p class="hd" style="font-size:var(--fs-s)">點藥提醒 · ${fm(n.t)}</p><h1 class="lt">該點藥了</h1>
@@ -712,7 +779,6 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
  else if(a==='time'){ST.now=+b.dataset.v;ST.justDone=null;
   /* going back in time: doses not yet open at the new time become un-taken */
   DOSE.forEach(x=>{if(ST.now<x.t-30)delete ST.taken[x.t]});save();if(S.scr.startsWith('step-')||['alert','done'].includes(S.scr))S.scr='today';render(true);toast('示範時間 '+fm(ST.now))}
- else if(a==='feel'){ST.feel=+b.dataset.v;save();render(true)}
  else if(a==='range'){S.range=b.dataset.v;S.sel=null;S.calY=null;S.wk=0;render(true)}
  else if(a==='bar'){const i=+b.dataset.v;if(b.dataset.k!=null&&+b.dataset.k!==(S.wk||0)){S.wk=+b.dataset.k;S.sel=i}else S.sel=S.sel===i?null:i;render(true)}
  else if(a==='nudge')toast('示範：已傳提醒到奶奶的手機');
@@ -723,6 +789,22 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
  else if(a==='seg'){const v=b.dataset.v;ST[b.dataset.k]=isNaN(v)?v:+v;save();applyTheme();render(true)}
  else if(a==='theme'){ST.theme=b.dataset.v;save();applyTheme();render(true)}
  else if(a==='sw'){ST[b.dataset.k]=!ST[b.dataset.k];save();render(true)}});
+/* eye-comfort slider: press anywhere on the track or drag the knob; it snaps to the 5 levels while moving (small buzz on phones that
+   support it) and saves when the finger lifts. A vertical scroll that starts on it is cancelled by the browser → nothing is saved.
+   Arrow keys / Home / End for keyboard and screen-reader users. */
+const fslSet=(sl,v)=>{const c=sl.closest('.fq'),p=v*25;c.classList.remove('un');c.style.setProperty('--fc',fcol(v));
+ sl.querySelector('.ff').style.width=p+'%';sl.querySelector('.fth').style.left=p+'%';sl.querySelectorAll('.ftr b').forEach((x,i)=>x.classList.toggle('in',i<=v));
+ sl.setAttribute('aria-valuenow',v);sl.setAttribute('aria-valuetext',FEEL[v]);c.querySelector('.fqv').textContent=FEEL[v]};
+const fslAt=(sl,x)=>{const r=sl.querySelector('.ftr').getBoundingClientRect();return Math.max(0,Math.min(4,Math.round((x-r.left)/r.width*4)))};
+app.addEventListener('pointerdown',e=>{const sl=e.target.closest('.fsl');if(!sl||e.button>0)return;let v=fslAt(sl,e.clientX),moved=false;
+ try{sl.setPointerCapture(e.pointerId)}catch(_){}fslSet(sl,v);
+ const mv=ev=>{if(!moved){moved=true;sl.classList.add('drag')}const n=fslAt(sl,ev.clientX);if(n!==v){v=n;fslSet(sl,v);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}};
+ const end=ok=>()=>{sl.removeEventListener('pointermove',mv);sl.removeEventListener('pointerup',up);sl.removeEventListener('pointercancel',cn);sl.classList.remove('drag');
+  if(!ok){render(true);return}ST.feel=v;save();setTimeout(()=>{render(true);const n=app.querySelector('.fsl');n&&n.focus({preventScroll:true})},moved?0:190)};
+ const up=end(true),cn=end(false);sl.addEventListener('pointermove',mv);sl.addEventListener('pointerup',up);sl.addEventListener('pointercancel',cn)});
+app.addEventListener('keydown',e=>{const sl=e.target.closest&&e.target.closest('.fsl');if(!sl)return;const k=e.key,c=ST.feel==null?2:ST.feel;
+ const v=k==='ArrowRight'||k==='ArrowUp'?Math.min(4,c+1):k==='ArrowLeft'||k==='ArrowDown'?Math.max(0,c-1):k==='Home'?0:k==='End'?4:null;
+ if(v==null)return;e.preventDefault();ST.feel=v;save();render(true);const n=app.querySelector('.fsl');n&&n.focus({preventScroll:true})});
 /* ---------- living watercolour (WebGL) ----------
    Domain-warped noise mapped onto the brand ramp: gradient blue #2AADF1 → 照護藍 #66B8DE → care-blue tint #B2DBEE → lilac #E9D6EC
    → peach #F9CBB1 → 陪伴橘 #FFAD66 → gradient orange #F97B32. Blue sits top-left, orange top-right and bottom-left (as in the brand film),

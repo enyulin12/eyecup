@@ -314,6 +314,17 @@ h1,h2,h3,p{margin:0}
 .mon:not(.act) .ms::after{display:none}
 .cal-pg{display:flex;justify-content:center;gap:6px;margin-top:6px}.cal-pg i{width:6px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 18%,transparent);transition:height 200ms var(--std)}
 .cal-pg i.on{height:14px;background:var(--ink)}
+/* 紀錄 > 週: one page per 7 days, swipe left/right to see earlier weeks, up to 4 weeks back (swipe only, Apple Health style; dots show where you are) */
+.wsc{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.wsc::-webkit-scrollbar{display:none}
+.wpg{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+.wdots{margin-top:16px}.wdots i.on{height:6px;width:18px;transition:width 200ms var(--std)}
+/* stat header, Apple Health style: small grey label / big number + small grey unit / grey date line, then air before the chart */
+.sthd{margin-bottom:20px}
+.sthd .lbl,.sthd .rng{font-size:var(--fs-s);line-height:var(--lh-s);font-weight:600;color:var(--muted)}
+.sthd .num{font-size:40px;line-height:46px;font-weight:700;margin:2px 0}
+.sthd .num small{font-size:var(--fs-b);line-height:var(--lh-b);font-weight:600;color:var(--muted);margin-left:6px}
+.sthd .num.low{color:var(--orange)}
+.big .sthd .num{font-size:52px;line-height:58px}
 .calm .mon{transition:none}
 .lgd{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin-top:10px}
 .lgd i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
@@ -396,7 +407,8 @@ const dIdx=d=>Math.round((d-START)/DAY);
 const POSTOP=Math.round((TODAY-SURG)/DAY);
 const WK='日一二三四五六';
 const key=d=>(d.getMonth()+1)+'/'+d.getDate();
-const MISS=Object.fromEntries([[1,[3]],[4,[3]],[8,[1]],[12,[3]],[16,[3]],[18,[1]]].map(([o,v])=>[key(new Date(+START+o*DAY)),v]));
+/* demo misses by day offset (0 = day after surgery). Days 0–6 (= "2 週前" on 紀錄 > 週) are a poor week on purpose: 12 missed, 57% */
+const MISS=Object.fromEntries([[0,[3]],[1,[1,3]],[2,[1,3]],[3,[0,3]],[4,[2,3]],[5,[3]],[6,[1,3]],[8,[1]],[12,[3]],[16,[3]],[18,[1]]].map(([o,v])=>[key(new Date(+START+o*DAY)),v]));
 const feelOf=i=>i<2?2:i<6?1:i===12?1:0;
 const FEEL=['好多了','差不多','不舒服'];
 let ST;const fresh=()=>({now:485,taken:{},feel:null,justDone:null,snooze:10,rest:60,voice:true,big:false,calm:matchMedia('(prefers-reduced-motion: reduce)').matches,way:'both',sync:true,famSms:true,theme:'auto'});
@@ -414,8 +426,16 @@ function dayRec(i){const d=new Date(START.getTime()+i*DAY);if(d>TODAY||i<0)retur
  const m=MISS[key(d)]||[];return{d,tk:4-m.length,tot:4,miss:m.map(j=>DOSE[j].t),feel:feelOf(i)}}
 function days(from,to){const a=[];for(let t=+from;t<=+to;t+=DAY){const d=new Date(t);a.push({d,r:dayRec(dIdx(d))})}return a}
 /* chart buckets for each range */
-function buckets(){const R=S.range,rec=x=>({d:x.d,name:key(x.d)+'（'+WK[x.d.getDay()]+'）',tk:x.r?x.r.tk:0,tot:x.r?x.r.tot:0,miss:x.r?x.r.miss.length:0,missT:x.r?x.r.miss:[],feel:x.r?x.r.feel:null,pre:!x.r||!x.r.tot});
- if(R==='w')return days(new Date(+TODAY-6*DAY),TODAY).map(x=>({...rec(x),lab:`${WK[x.d.getDay()]}<small>${x.d.getMonth()+1}/${x.d.getDate()}</small>`}));
+/* 紀錄 > 週 pages: 0 = the last 7 days, 1 = the 7 days before that … at most 4 weeks back, and only weeks that have records */
+const WMAX=()=>Math.max(0,Math.min(4,Math.floor(dIdx(TODAY)/7)));
+const wkEnd=k=>new Date(+TODAY-7*k*DAY);
+const wkLab=k=>k===0?'這 7 天':k===1?'上週':k+' 週前';
+const dayLab=d=>`${key(d)} 星期${WK[d.getDay()]}`;
+/* stat header (Apple Health style). Below 80% on time the number turns 陪伴橘 = not ideal */
+const sthd=(lb,pc,tk,tot,ln)=>`<div class="sthd"><p class="lbl">${lb}</p><p class="num${tot&&pc<80?' low':''}">${pc}%<small>${tk} / ${tot} 次</small></p><p class="rng">${ln}</p></div>`;
+const wkName=k=>{const e=wkEnd(k),s=new Date(+e-6*DAY);return k===0?'這 7 天':`${k===1?'上週':k+' 週前'}（${key(s)}–${key(e)}）`};
+function buckets(wk){const R=S.range,rec=x=>({d:x.d,name:key(x.d)+'（'+WK[x.d.getDay()]+'）',tk:x.r?x.r.tk:0,tot:x.r?x.r.tot:0,miss:x.r?x.r.miss.length:0,missT:x.r?x.r.miss:[],feel:x.r?x.r.feel:null,pre:!x.r||!x.r.tot});
+ if(R==='w'){const e=wkEnd(wk??S.wk??0);return days(new Date(+e-6*DAY),e).map(x=>({...rec(x),lab:`${WK[x.d.getDay()]}<small>${x.d.getMonth()+1}/${x.d.getDate()}</small>`}))}
  if(R==='m'){/* calendar: whole months, from the 1st of the surgery month to the last day of this month */
   const s=new Date(SURG.getFullYear(),SURG.getMonth(),1),e=new Date(TODAY.getFullYear(),TODAY.getMonth()+1,0);
   return days(s,e).map(x=>({...rec(x),fut:x.d>TODAY,surg:+x.d===+SURG,today:+x.d===+TODAY}))}
@@ -505,11 +525,20 @@ function vLog(){const b=buckets(),R=S.range,sel=S.sel!=null&&b[S.sel]&&!b[S.sel]
  const show=sel||{name:{w:'這 7 天',m:'術後到今天',c:`整個療程（術後 ${b.length} 週）`}[R],tk,tot,miss:ms};
  const pct=show.tot?Math.round(show.tk/show.tot*100):0;
  const missLine=show.miss?`漏了 ${show.miss} 次${sel&&R!=='c'?'（'+sel.missT.map(fm).join('、')+'）':''}`:'都有點';
- let viz='';
- if(R==='w'){const bars=b.map((x,i)=>{const p=x.tot?x.tk/x.tot:0,m=x.tot&&x.tk<x.tot;
-   return `<button class="bar${x.pre?' n':''}${m?' m':''}${S.sel===i?' sel':''}" data-act="bar" data-v="${i}" aria-label="${x.name} ${x.pre?'沒有資料':x.tk+' / '+x.tot+' 次'}"><i style="height:${x.pre?3:Math.max(4,p*100)}%"></i>${m?`<b style="bottom:calc(${p*100}% + 6px)">！</b>`:''}</button>`}).join('');
-  const grid=[100,50].map(v=>`<div class="gl" style="bottom:${v}%"><span>${v}%</span></div>`).join('');
-  viz=`<div><div class="chart w">${grid}${bars}</div><div class="xl-l">${b.map(x=>`<span>${x.lab}</span>`).join('')}</div></div>`}
+ let viz='',wcard='';
+ if(R==='w'){const wk=S.wk||0,mx=WMAX(),grid=[100,50].map(v=>`<div class="gl" style="bottom:${v}%"><span>${v}%</span></div>`).join('');
+  /* one page per week, oldest on the left, this week on the right (swipe right = go back in time) */
+  const page=k=>{const bk=buckets(k),dk=bk.filter(x=>!x.pre),t1=dk.reduce((a,x)=>a+x.tk,0),t2=dk.reduce((a,x)=>a+x.tot,0);
+   const sk=k===wk&&S.sel!=null&&bk[S.sel]&&!bk[S.sel].pre?bk[S.sel]:null,sh=sk||{name:wkName(k),tk:t1,tot:t2,miss:t2-t1},pc=sh.tot?Math.round(sh.tk/sh.tot*100):0;
+   const ml=sh.miss?`漏了 ${sh.miss} 次${sk?'（'+sk.missT.map(fm).join('、')+'）':''}`:'都有點';
+   const bars=bk.map((x,i)=>{const p=x.tot?x.tk/x.tot:0,m=x.tot&&x.tk<x.tot;
+    return `<button class="bar${x.pre?' n':''}${m?' m':''}${sk&&S.sel===i?' sel':''}" data-act="bar" data-k="${k}" data-v="${i}" aria-label="${x.name} ${x.pre?'沒有資料':x.tk+' / '+x.tot+' 次'}"><i style="height:${x.pre?3:Math.max(4,p*100)}%"></i>${m?`<b style="bottom:calc(${p*100}% + 6px)">！</b>`:''}</button>`}).join('');
+   const e=wkEnd(k),s=new Date(+e-6*DAY);
+   return `<section class="wpg" aria-label="${wkName(k)}">${sthd(`按時點藥 · ${sk?'那一天':wkLab(k)}`,pc,sh.tk,sh.tot,`${sk?dayLab(sk.d):key(s)+' – '+key(e)} · ${ml}`)}
+    <div><div class="chart w">${grid}${bars}</div><div class="xl-l">${bk.map(x=>`<span>${x.lab}</span>`).join('')}</div></div></section>`};
+  const ks=[];for(let k=mx;k>=0;k--)ks.push(k);
+  wcard=`<div class="card stat"><div class="wsc" id="wsc" data-max="${mx}">${ks.map(page).join('')}</div>
+   ${mx?`<div class="cal-pg wdots" aria-hidden="true">${ks.map(k=>`<i${k===wk?' class="on"':''}></i>`).join('')}</div>`:''}</div>`}
  else if(R==='m'){
   const cell=([x,i])=>{const k=x.today?(x.miss?'ms':x.tk>=4?'ok':'td'):x.fut?'fut':x.pre?'pre':x.miss?'ms':'ok',lab=x.d.getDate();
    const tag=x.surg?'<small>手術</small>':x.today?'<small>今天</small>':'';
@@ -528,7 +557,7 @@ function vLog(){const b=buckets(),R=S.range,sel=S.sel!=null&&b[S.sel]&&!b[S.sel]
  let feel;
  if(R==='w')feel=`<div class="card"><div class="chead">眼睛感覺<span class="tm">每天在「今天」頁按的</span></div>
   <div class="feel" style="grid-template-columns:56px repeat(7,minmax(0,1fr));padding-right:8px">${FEEL.map((n,row)=>`<span class="lab">${n}</span>`+b.map(x=>`<span class="c">${x.feel===row?'<i></i>':''}</span>`).join('')).join('')}</div>
-  <p class="note">這週大多是「${FEEL[mode(b.map(x=>x.feel))]}」。</p></div>`;
+  <p class="note">${S.wk?'那週':'這週'}大多是「${FEEL[mode(b.map(x=>x.feel))]}」。</p></div>`;
  else{const c=[0,0,0];fv.forEach(v=>v!=null&&c[v]++);const mx=Math.max(1,...c);
   feel=`<div class="card"><div class="chead">眼睛感覺<span class="tm">一共 ${c[0]+c[1]+c[2]} 天有填</span></div>
   <div class="fc">${FEEL.map((n,i)=>`<span>${n}</span><span class="tr"><i style="width:${c[i]/mx*100}%;${i===2?'background:var(--orange)':''}"></i></span><b>${c[i]} 天</b>`).join('')}</div></div>`}
@@ -536,9 +565,8 @@ function vLog(){const b=buckets(),R=S.range,sel=S.sel!=null&&b[S.sel]&&!b[S.sel]
  const worst=Object.entries(mt).sort((a,b)=>b[1]-a[1])[0];
  return `${head(`右眼術後第 ${POSTOP} 天`,'紀錄')}
  <div class="seg" role="group" aria-label="期間">${[['w','週'],['m','月'],['c','整個療程']].map(x=>`<button data-act="range" data-v="${x[0]}" aria-pressed="${R===x[0]}">${x[1]}</button>`).join('')}</div>
- <div class="card stat"><p class="sub">${show.name} · 按時點藥</p><p class="big">${pct}%<small>${show.tk} / ${show.tot} 次</small></p>
-  <p class="sub">${missLine}${R==='c'?'':sel?'　（再按一次看整段）':R==='m'?'　上下滑換月份':'　按長條看那一天'}</p>
-  ${viz}</div>
+ ${R==='w'?wcard:`<div class="card stat">${sthd(`按時點藥 · ${sel?'那一天':R==='m'?'術後到今天':'整個療程'}`,pct,show.tk,show.tot,`${sel?dayLab(sel.d):key(START)+' – '+key(TODAY)+(R==='c'?` · 術後 ${b.length} 週`:'')} · ${missLine}`)}
+  ${viz}</div>`}
  ${feel}
  <div class="card"><div class="chead">提醒你注意</div><p>${worst?`最常漏的是 <b>${fm(+worst[0])}</b> 那一次（${worst[1]} 次）。`:'目前沒有漏點。'}</p></div>
  <div class="card"><div class="chead">給醫師看<span class="tm">${ST.sync?'今天 '+fm(Math.min(ST.now,1439))+' 已同步':'未開啟同步'}</span></div>
@@ -624,12 +652,16 @@ function render(keepScroll){const sc=S.scr,flow=!TABS.some(t=>t[0]===sc);const o
  tabs.hidden=flow;tabs.innerHTML=TABS.map(t=>`<button data-go="${t[0]}"${t[0]===sc?' aria-current="page"':''}>${IC[t[0]]}${t[1]}</button>`).join('');
  document.querySelectorAll('#ptimes button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===ST.now));
  /* month calendar: open on this month (or where the user left it); the month in view is "act", the others fade */
+ /* week pages: open on the chosen week; when a swipe settles on another week, switch to it (the eye-feeling card follows) */
+ const ws=app.querySelector('#wsc');if(ws){const mx=+ws.dataset.max,idx=k=>mx-k;let tm=0;
+  ws.scrollLeft=idx(S.wk||0)*ws.clientWidth;
+  ws.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{const w=ws.clientWidth,i=Math.round(ws.scrollLeft/w);if(Math.abs(ws.scrollLeft-i*w)>2)return;const k=mx-i;if(k!==(S.wk||0)){S.wk=k;S.sel=null;render(true)}},140)},{passive:true})}
  const cs=app.querySelector('#calsc');if(cs){const ms=[...cs.querySelectorAll('.mon')],pg=[...app.querySelectorAll('.cal-pg i')];
   const set=()=>{const k=Math.min(ms.length-1,Math.max(0,Math.round(cs.scrollTop/cs.clientHeight)));ms.forEach((m,j)=>m.classList.toggle('act',j===k));pg.forEach((p,j)=>p.classList.toggle('on',j===k))};
   cs.scrollTop=S.calY!=null?S.calY:ms[ms.length-1].offsetTop;set();cs.addEventListener('scroll',()=>{S.calY=cs.scrollTop;set()},{passive:true})}
  if(sc==='step-5')startRest();}
 app.addEventListener('scroll',e=>{const s=e.target;if(!s.classList||!s.classList.contains('scr'))return;nav.classList.toggle('on',s.scrollTop>44&&!!TITLE[S.scr])},true);
-function go(sc,talk){clearInterval(S.timer);S.scr=sc;if(sc==='log'){S.sel=null;S.calY=null}render();try{history.replaceState(null,'','#'+sc)}catch(e){}if(talk)speakFor()}
+function go(sc,talk){clearInterval(S.timer);S.scr=sc;if(sc==='log'){S.sel=null;S.calY=null;S.wk=0}render();try{history.replaceState(null,'','#'+sc)}catch(e){}if(talk)speakFor()}
 function speakFor(){const sc=S.scr,n=cur();if(sc==='alert')say(`該點藥了。${CAP[n.d][0]}，${n.d}，右眼一滴。`);
  else if(sc.startsWith('step-')){const s=STEPS(n.d)[+sc.slice(5)-1];say(s.h+'。'+s.b)}else if(sc==='done')say('點好了，已經幫你記下來。')}
 function startRest(){S.left=ST.rest;const C=439.8;const tick=()=>{const rg=$('#rg'),sec=$('#sec');if(!rg)return clearInterval(S.timer);
@@ -653,8 +685,8 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
   /* going back in time: doses not yet open at the new time become un-taken */
   DOSE.forEach(x=>{if(ST.now<x.t-30)delete ST.taken[x.t]});save();if(S.scr.startsWith('step-')||['alert','done'].includes(S.scr))S.scr='today';render(true);toast('示範時間 '+fm(ST.now))}
  else if(a==='feel'){ST.feel=+b.dataset.v;save();render(true)}
- else if(a==='range'){S.range=b.dataset.v;S.sel=null;S.calY=null;render(true)}
- else if(a==='bar'){const i=+b.dataset.v;S.sel=S.sel===i?null:i;render(true)}
+ else if(a==='range'){S.range=b.dataset.v;S.sel=null;S.calY=null;S.wk=0;render(true)}
+ else if(a==='bar'){const i=+b.dataset.v;if(b.dataset.k!=null&&+b.dataset.k!==(S.wk||0)){S.wk=+b.dataset.k;S.sel=i}else S.sel=S.sel===i?null:i;render(true)}
  else if(a==='nudge')toast('示範：已傳提醒到奶奶的手機');
  else if(a==='call')toast('示範：這裡會撥電話給奶奶');
  else if(a==='callhosp')toast('示範：這裡會撥給醫院眼科');

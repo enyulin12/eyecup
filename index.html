@@ -233,7 +233,7 @@ h1,h2,h3,p{margin:0}
 .steph .back{background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.08)}/* 返回／結束: white capsule so it reads on the watercolour */
 .wi{display:flex;align-items:center;gap:8px}.wi svg{width:24px;height:24px;flex:none;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .steph .n{margin-left:auto;color:var(--muted);font-size:var(--fs-s)}
-.prog{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.prog i{height:6px;border-radius:3px;background:var(--line)}.prog i.on{background:var(--blue)}
+.prog{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;width:100%}.prog i{height:6px;border-radius:3px;background:var(--line)}.prog i.on{background:var(--blue)}
 .ring{position:relative;width:200px;height:200px;margin:auto}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring b{position:absolute;inset:0;display:grid;place-items:center;align-content:center;font-size:44px;line-height:1;font-weight:700}
 .ring b small{font-size:var(--fs-s);font-weight:600;color:var(--muted);margin-top:6px}
@@ -410,7 +410,7 @@ h1,h2,h3,p{margin:0}
 .wk .ms{grid-column:1/-1;font-size:13px;line-height:18px;color:var(--muted)}
 .wk .ms i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--orange);margin-right:6px;vertical-align:1px}
 .fc{display:grid;grid-template-columns:auto 1fr auto;gap:10px 12px;align-items:center}.fc b{font-size:15px;text-align:right}/* 6-step progress: single colour */
-.prog i{height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent)}.prog i.on{background:var(--blue)}#toast{position:absolute;left:16px;right:16px;top:calc(var(--top) + 4px);background:#000;color:#fff;border-radius:16px;padding:14px 16px;text-align:center;font-weight:600;opacity:0;transform:translateY(-8px);transition:opacity 200ms var(--std),transform 200ms var(--std);pointer-events:none;z-index:10}
+.prog i{height:6px;border-radius:3px;background:color-mix(in srgb,var(--card) 70%,transparent)}.prog i.on{background:var(--blue)}#toast{position:absolute;left:16px;right:16px;top:calc(var(--top) + 4px);background:#000;color:#fff;border-radius:16px;padding:14px 16px;text-align:center;font-weight:600;opacity:0;transform:translateY(-8px);transition:opacity 200ms var(--std),transform 200ms var(--std);pointer-events:none;z-index:10}
 #toast.on{opacity:1;transform:none}
 .big{--fs-lt:44px;--lh-lt:52px;--fs-t1:36px;--lh-t1:42px;--fs-t2:30px;--lh-t2:36px;--fs-b:28px;--lh-b:34px;--fs-s:24px;--lh-s:30px;--fs-hero:72px;font-size:var(--fs-b);line-height:var(--lh-b)}
 .big .duo,.big .opts{grid-template-columns:1fr}.big .tl{grid-template-columns:repeat(2,1fr)}.big .banner{flex-wrap:wrap}
@@ -460,7 +460,7 @@ h1,h2,h3,p{margin:0}
   <h2>頁面</h2>
   <div class="jump"><button data-go="today">今天</button><button data-go="log">紀錄</button><button data-go="care">護眼</button><button data-go="family">家人</button><button data-go="settings">設定</button><button data-go="report">回診報告</button></div>
   <h2>點藥流程</h2>
-  <div class="jump"><button data-go="alert">提醒</button><button data-go="step-1">步驟 1</button><button data-go="step-4">步驟 4</button><button data-go="step-5">步驟 5</button><button data-act="reset">重設示範資料</button></div>
+  <div class="jump"><button data-go="alert">提醒</button><button data-go="wear-1">戴罩 1</button><button data-go="wear-4">戴罩 4</button><button data-act="reset">重設示範資料</button></div>
   <p class="sub">規範：Apple 預設字級（內文 17 pt）、主要按鈕 56 pt 膠囊形、卡片圓角 26（健康 App 實測）、品牌藍橘上一律黑字。</p>
  </aside>
 </div>
@@ -600,7 +600,7 @@ function vToday(){const f=focus(),u=upcoming(),jd=ST.justDone!=null?DOSE.find(x=
   <div class="main"><p class="when">${fm(f.t)}</p><div class="med"><span class="mn">${f.d}</span><span class="mc"><span class="swatch" style="background:${CAP[f.d][1]}" aria-hidden="true"></span>${CAP[f.d][0]}</span></div></div>
   <div class="div" aria-hidden="true"></div>
   <div class="acts"><button class="btn pri xl" data-act="take">✓ 我點好了</button>
-  <div class="duo"><button class="btn sec2" data-act="snooze">${ST.snooze} 分鐘後提醒</button><button class="btn sec2" data-act="guide">帶我一步一步點</button></div></div></div>`}
+  <button class="btn sec2" data-act="snooze">${ST.snooze} 分鐘後提醒</button></div></div>`}
  else if(u){const wait=u.t-ST.now;
   hero=`<div class="card hero glass"><div class="top"><span class="pill p-next">下一次</span><span class="sub">還有 ${ago(wait)}</span></div>
   <p class="when">${fm(u.t)}</p>${drugRow(u.d)}
@@ -622,10 +622,10 @@ function vToday(){const f=focus(),u=upcoming(),jd=ST.justDone!=null?DOSE.find(x=
   <div class="rcol"><button class="gear" data-go="settings" aria-label="設定">${IC.gear}</button>${thm(true)}</div></div>
  <div class="poc" role="group" aria-label="右眼術後第 ${POSTOP} 天"><span class="pe">${IC.care}</span><span class="pt"><b>右眼術後</b></span><span class="pd">第<b>${POSTOP}</b>天</span></div>
  ${ban}${hero}
+ <div class="card"><div class="top" style="display:flex;justify-content:space-between;align-items:center"><span class="pill p-next">睡前 21:30</span><span class="sub">右眼護眼罩</span></div>
+  <p class="t1" style="margin-top:8px">${ST.worn?'✓ 護眼罩戴好了':'戴上護眼罩再睡'}</p><p class="note">術後第一週，睡覺時依醫師指示戴護眼罩。跟著 4 步示範戴就好。</p>
+  <button class="btn ${ST.worn?'sec2':'pri'}" style="width:100%;margin-top:12px" data-act="wear">${ST.worn?'再看一次怎麼戴':'看怎麼戴護眼罩'}</button></div>
  <div class="card tday"><h2>今天 ${takenN()} / 4 次</h2>${qrow(f)}</div>
- <div class="card"><div class="top" style="display:flex;justify-content:space-between;align-items:center"><span class="pill p-next">睡前</span><span class="sub">21:30</span></div>
-  <p class="t2" style="margin-top:8px">${ST.worn?'✓ 護眼罩戴好了':'戴上護眼罩再睡'}</p><p class="note">術後第一週，睡覺時依醫師指示戴護眼罩。</p>
-  ${ST.worn?'':'<button class="btn sec2" style="width:100%;margin-top:10px" data-act="wear">帶我戴護眼罩</button>'}</div>
  ${feel}`}
 function vLog(){const b=buckets(),R=S.range,sel=S.sel!=null&&b[S.sel]&&!b[S.sel].pre?b[S.sel]:null;
  const data=b.filter(x=>!x.pre),tk=data.reduce((a,x)=>a+x.tk,0),tot=data.reduce((a,x)=>a+x.tot,0),ms=tot-tk;
@@ -732,7 +732,7 @@ function vAlert(){const n=cur();
   <div style="display:flex;gap:12px;align-items:center"><span class="cap" style="background:${CAP[n.d][1]}"></span><div><p class="t1">${n.d}</p><p class="capl">${CAP[n.d][0]}</p></div></div>
   <p class="t2">右眼 1 滴</p><button class="btn sec2" data-act="speak">再聽一次</button></div>
  <div style="margin-top:auto;display:grid;gap:12px"><button class="btn blk xl" data-act="take">✓ 我點好了</button>
-  <div class="duo"><button class="btn sec2 wht" data-act="snooze">${ST.snooze} 分鐘後提醒</button><button class="btn sec2 wht" data-act="guide">帶我一步一步點</button></div></div>`}
+  <button class="btn sec2 wht" data-act="snooze">${ST.snooze} 分鐘後提醒</button></div>`}
 function vStep(i){const n=cur(),s=STEPS(n.d)[i-1];
  const pic=i===REST?`<div class="card" style="padding:12px"><div class="ill"><div class="ring"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="70" fill="none" stroke="var(--line)" stroke-width="12"/><circle id="rg" cx="80" cy="80" r="70" fill="none" stroke="var(--blue)" stroke-width="12" stroke-linecap="round" stroke-dasharray="439.8" stroke-dashoffset="0"/></svg><b><span id="sec">${ST.rest}</span><small>秒</small></b></div></div><p id="okmsg" class="ok" hidden>可以了，慢慢張開眼睛</p></div>`
  :`<div class="card" style="padding:12px"><div class="ill ${ST.calm?'':'play'}" id="ill"><svg viewBox="0 0 300 200" aria-hidden="true">${ill(s.ill,n.d)}</svg></div></div>`;
@@ -880,7 +880,7 @@ const reduceMo=matchMedia('(prefers-reduced-motion: reduce)');
 $('#ptimes').innerHTML=TIMES.map(t=>`<button data-act="time" data-v="${t[1]}">${t[0]}</button>`).join('');
 function fit(){const s=innerWidth<=500?1:Math.min(1,(innerHeight-48)/894,(innerWidth-48)/422);document.documentElement.style.setProperty('--s',s)}
 addEventListener('resize',fit);fit();
-const h=location.hash.slice(1),ok=['today','log','care','family','settings','report','alert','done','step-1','step-2','step-3','step-4','step-5','wear-1','wear-2','wear-3','wear-4'];
+const h=location.hash.slice(1),ok=['today','log','care','family','settings','report','alert','done','wear-1','wear-2','wear-3','wear-4'];
 {const q=new URLSearchParams(location.search);if(q.get('t'))ST.now=+q.get('t');if(q.get('theme'))ST.theme=q.get('theme');if(q.get('worn'))ST.worn=q.get('worn')==='1';if(q.get('n')){ST.taken={};DOSE.slice(0,+q.get('n')).forEach(x=>ST.taken[x.t]=true)}}
 S.scr=ok.includes(h)?h:'today';applyTheme();render();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(ST.theme==='auto'){applyTheme();render(true)}});

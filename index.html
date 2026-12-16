@@ -12,6 +12,14 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>愛舒 EYEASE App 原型（護眼罩版）</title>
 <script>/* 12/16: launch animation is skipped for poster screenshots (?shot=1) and ?nosplash=1 */if(/[?&](shot|nosplash)=/.test(location.search))document.documentElement.classList.add('nosp')</script>
+<script>/* 12/17: iPhone home-screen mode leaves the status-bar height out of 100dvh, which left a pale strip under the tab bar */
+(function(){if(navigator.standalone!==true)return;var de=document.documentElement;
+ function px(v){var p=document.createElement('i');p.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;pointer-events:none;height:'+v;de.appendChild(p);var h=p.getBoundingClientRect().height;p.remove();return h}
+ function fit(){var w=innerWidth,h=innerHeight,a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height);
+  if(h<w||Math.abs(w-a)>2){de.style.removeProperty('--appH');return}
+  var d=px('100dvh'),t=px('env(safe-area-inset-top)'),g=Math.min(b,d+t);
+  if(d>200&&g>d+.5)de.style.setProperty('--appH',g+'px');else de.style.removeProperty('--appH')}
+ fit();addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,300)});addEventListener('pageshow',fit)})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&display=swap">
 <style>
@@ -494,9 +502,30 @@ h1,h2,h3,p{margin:0}
  background:rgba(255,255,255,.72);backdrop-filter:blur(12px) saturate(1.6);-webkit-backdrop-filter:blur(12px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
 .vwrap.on .vgo,.vwrap.on .vlen{display:none}
 .vtx{padding:12px 16px 16px;display:flex;flex-direction:column;gap:2px}
+/* ---------- 12/17 紀錄: 眼睛舒適程度 as the share of days that felt good, one bar drawn to scale, day counts as the legend ---------- */
+:root{--fmid:color-mix(in srgb,var(--ink) 24%,var(--card))}/* 普通 = black 24 % mixed into the card colour (white 24 % in dark mode): no new colour (colour spec rule 0.2) */
+.fsum .sthd{margin-bottom:0}
+.fbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--fill)}
+.fbar i{display:block;height:100%;flex:none}
+.fsum .lgd{margin-top:-2px}
+.fwn{font-size:var(--fs-s);line-height:var(--lh-s)}
+/* ---------- 12/17 設定: 睡前提醒 wheel, iPhone Clock style. A grey band marks the chosen row; the other rows tilt and fade ---------- */
+.tw{--twh:40px;position:relative;display:flex;justify-content:center;align-items:stretch;height:calc(var(--twh)*5);user-select:none;-webkit-user-select:none}
+.big .tw{--twh:52px}
+.tw::before{content:"";position:absolute;left:0;right:0;top:calc(var(--twh)*2);height:var(--twh);border-radius:12px;background:var(--fill);pointer-events:none}
+.twc{position:relative;width:96px;overflow-y:scroll;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;touch-action:pan-y;outline:none;cursor:grab;
+ -webkit-mask-image:linear-gradient(180deg,transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(180deg,transparent,#000 28%,#000 72%,transparent)}
+.twc::-webkit-scrollbar{display:none}.twc.drag{scroll-snap-type:none;cursor:grabbing}
+.twc:focus-visible{box-shadow:inset 0 0 0 2px var(--blue);border-radius:12px}
+.twl{padding:calc(var(--twh)*2) 0}
+.twl b{display:block;height:var(--twh);line-height:var(--twh);scroll-snap-align:center;font-size:23px;font-weight:400;font-variant-numeric:tabular-nums;cursor:pointer}
+.big .twl b{font-size:32px}
+.twc[data-k=h] b{text-align:right;padding-right:12px}.twc[data-k=m] b{text-align:left;padding-left:12px}
+.twx{align-self:center;font-size:23px;line-height:var(--twh);position:relative;top:-1px}
+.big .twx{font-size:32px}
 @media(max-width:500px){
  body{background:var(--bg)}.wrap{padding:0;display:block}.panel{display:none}
- .stage{width:100vw;height:100dvh}.dev{position:fixed;inset:0;left:0;top:0;width:100vw;height:100dvh;transform:none;border-radius:0;box-shadow:none;
+ .stage{width:100vw;height:100dvh}.dev{position:fixed;inset:0;left:0;top:0;width:100vw;height:var(--appH,100dvh);transform:none;border-radius:0;box-shadow:none;
   --top:max(calc(env(safe-area-inset-top) + 24px),64px);--bot:max(env(safe-area-inset-bottom),12px)}
  .sb,.island,.hi{display:none}}
 </style>
@@ -719,7 +748,7 @@ function vToday(){const f=focus(),u=upcoming(),jd=ST.justDone!=null?DOSE.find(x=
  <div class="poc" role="group" aria-label="右眼術後第 ${POSTOP} 天"><span class="pe">${IC.care}</span><span class="pt"><b>右眼術後</b></span><span class="pd">第<b>${POSTOP}</b>天</span></div>
  ${ban}${hero}${ST.now>=bed()&&!ST.worn?wearCard():''}
  <div class="card tday"><h2>今天 ${takenN()} / 4 次</h2>${qrow(f)}
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);text-align:left"><span class="sub" style="margin:0">護眼罩　${ST.worn?'✓ 今晚戴好了':fm(bed())+' 提醒你戴'}</span><button class="chip" data-go="settings">改時間</button></div></div>
+  </div>
  ${feel}`}
 function vLog(){const b=buckets(),R=S.range,sel=S.sel!=null&&b[S.sel]&&!b[S.sel].pre?b[S.sel]:null;
  const data=b.filter(x=>!x.pre),tk=data.reduce((a,x)=>a+x.tk,0),tot=data.reduce((a,x)=>a+x.tot,0),ms=tot-tk;
@@ -754,24 +783,24 @@ function vLog(){const b=buckets(),R=S.range,sel=S.sel!=null&&b[S.sel]&&!b[S.sel]
  else{viz=`<div class="wks">${b.map(x=>{const p=x.tot?Math.round(x.tk/x.tot*100):0;
    return `<div class="wk"><b class="h">${x.lab}</b><span class="r">${x.rng}</span><b class="pc">${p}%</b><span class="tr" aria-hidden="true"><i style="width:${p}%"></i></span>
     <span class="ms">${x.miss?`<i></i>漏了 ${x.miss} 次：${x.missT.join('、')}`:'都有點'}</span></div>`}).join('')}</div>`}
- const fv=R==='w'?null:(R==='c'?b.flatMap(x=>x.feels):data.map(x=>x.feel));
- let feel;
- if(R==='w'){const md=mode(b.map(x=>x.feel));feel=`<div class="card"><div class="chead">眼睛舒適程度<span class="tm">在「今天」頁拖拉記錄</span></div>
-  <div class="feel" style="grid-template-columns:60px repeat(7,minmax(0,1fr));padding-right:8px">${FR.map(row=>`<span class="lab">${FEEL[row]}</span>`+b.map(x=>`<span class="c">${x.feel===row?`<i style="background:${fcol(row)}"></i>`:''}</span>`).join('')).join('')}</div>
-  <p class="note">${md<0?(S.wk?'那週':'這週')+'還沒有紀錄。':`${S.wk?'那週':'這週'}大多是「${FEEL[md]}」。`}</p></div>`}
- else{const c=[0,0,0,0,0];fv.forEach(v=>v!=null&&c[v]++);const mx=Math.max(1,...c);
-  feel=`<div class="card"><div class="chead">眼睛舒適程度<span class="tm">一共 ${c.reduce((a,x)=>a+x,0)} 天有填</span></div>
-  <div class="fc">${FR.map(i=>`<span>${FEEL[i]}</span><span class="tr"><i style="width:${c[i]/mx*100}%;background:${fcol(i)}"></i></span><b>${c[i]} 天</b>`).join('')}</div></div>`}
- const mt={};days(START,TODAY).forEach(x=>x.r&&x.r.miss.forEach(t=>mt[t]=(mt[t]||0)+1));
- const worst=Object.entries(mt).sort((a,b)=>b[1]-a[1])[0];
+ /* 12/17 眼睛舒適程度 = a count instead of a dot chart (user's note): the share of recorded days that felt good (舒服 / 很舒服), one bar
+    split to scale into 舒服 / 普通 / 不舒服, and one line only when the uncomfortable days outnumber the good ones. Same header as 按時點藥. */
+ const fl=(R==='w'?b.map(x=>x.feel):days(START,TODAY).map(x=>x.r&&x.r.feel)).filter(v=>v!=null);
+ const fg=fl.filter(v=>v>=3).length,fo=fl.filter(v=>v===2).length,fb=fl.length-fg-fo,fn=fl.length,fpc=fn?Math.round(fg/fn*100):0;
+ const fsg=[[fg,'var(--blue)','舒服'],[fo,'var(--fmid)','普通'],[fb,'var(--orange)','不舒服']].filter(x=>x[0]);
+ const feel=`<div class="card fsum"><div class="sthd"><p class="lbl">眼睛舒適程度 · ${R==='w'?wkLab(S.wk||0):R==='m'?'術後到今天':'整個療程'}</p>
+  ${fn?`<p class="num${fb>fg?' low':''}">${fpc}%<small>${fg} / ${fn} 天舒服</small></p></div>
+  <div class="fbar" role="img" aria-label="${fsg.map(x=>x[2]+' '+x[0]+' 天').join('，')}">${fsg.map(x=>`<i style="width:${x[0]/fn*100}%;background:${x[1]}"></i>`).join('')}</div>
+  <p class="lgd">${fsg.map(x=>`<span><i style="background:${x[1]}"></i>${x[2]} ${x[0]} 天</span>`).join('')}</p>${fb>fg?'<p class="fwn">不舒服的天比較多，回診時記得跟醫師說。</p>':''}`
+  :`<p class="num">—</p><p class="rng">還沒有紀錄</p></div>`}</div>`;
  return `${head('','紀錄')}
  <div class="seg" role="group" aria-label="期間">${[['w','週'],['m','月'],['c','整個療程']].map(x=>`<button data-act="range" data-v="${x[0]}" aria-pressed="${R===x[0]}">${x[1]}</button>`).join('')}</div>
  ${R==='w'?wcard:`<div class="card stat">${sthd(`按時點藥 · ${sel?'那一天':R==='m'?'術後到今天':'整個療程'}`,pct,show.tk,show.tot,`${sel?dayLab(sel.d):key(START)+' – '+key(TODAY)+(R==='c'?` · 術後 ${b.length} 週`:'')} · ${missLine}`)}
   ${viz}</div>`}
  ${feel}
- <div class="card"><div class="chead">提醒你注意</div><p>${worst?`最常漏的是 <b>${fm(+worst[0])}</b> 那一次（${worst[1]} 次）。`:'目前沒有漏點。'}</p></div>
+ 
  <div class="card"><div class="chead">給醫師看<span class="tm">${ST.sync?'今天 '+fm(Math.min(ST.now,1439))+' 已同步':'未開啟同步'}</span></div>
-  <p>${ST.sync?'點藥紀錄和眼睛舒適程度會同步到醫院眼科，回診時醫師可以直接看。':'在設定開啟「同步給醫師」，回診時醫師就能看到紀錄。'}</p>
+  
   <button class="btn sec2" data-go="report">看回診報告</button></div>`}function mode(a){const c=[0,0,0,0,0];a.forEach(v=>v!=null&&c[v]++);const m=Math.max(...c);return m?c.lastIndexOf(m):-1}
 function vReport(){const ds=days(START,TODAY).filter(x=>x.r),tk=ds.reduce((a,x)=>a+x.r.tk,0),tot=ds.reduce((a,x)=>a+x.r.tot,0);
  const miss=ds.flatMap(x=>x.r.miss.map(t=>key(x.d)+' '+fm(t)));const fc=[0,0,0,0,0];ds.forEach(x=>x.r.feel!=null&&fc[x.r.feel]++);
@@ -844,13 +873,40 @@ function vFamily(){const f=focus(),late=f?ST.now-f.t:0;
  ${famWeek()}
  <div class="list"><button class="row sw" role="switch" data-act="sw" data-k="famSms" aria-checked="${ST.famSms}"><span>晚 30 分鐘沒點，傳簡訊給我</span><span class="tr"></span></button></div>
  <p class="foot">平常不打擾；只有晚了 30 分鐘還沒點，才會通知你。</p>`}
+/* 12/17 睡前提醒 = an iPhone-Clock-style wheel (user's note): hours 00–23 and minutes 00–59 that loop and snap to the middle row. Flick or
+   drag it (a mouse drags too), tap a row to bring it to the middle, or use the arrow keys. Turning it never redraws the page; the time is
+   saved when the wheel comes to rest. */
+const TWN=9;/* each column holds 9 copies of its list and jumps back to the middle copy whenever it stops, so it never runs out */
+const twheel=()=>{const b=bed(),col=(k,n,v,lab)=>`<div class="twc" data-k="${k}" data-n="${n}" data-v="${v}" tabindex="0" role="spinbutton" aria-label="${lab}" aria-valuemin="0" aria-valuemax="${n-1}" aria-valuenow="${v}" aria-valuetext="${v} ${lab}"><div class="twl" aria-hidden="true">${Array.from({length:n*TWN},(_,i)=>`<b>${String(i%n).padStart(2,'0')}</b>`).join('')}</div></div>`;
+ return `<div class="tw" role="group" aria-label="睡前提醒時間">${col('h',24,Math.floor(b/60),'時')}<span class="twx" aria-hidden="true">:</span>${col('m',60,b%60,'分')}</div>`};
+function twInit(){const cols=[...app.querySelectorAll('.twc')];if(!cols.length)return;
+ const commit=()=>{const nb=+cols[0].dataset.v*60+ +cols[1].dataset.v;if(nb===bed())return;ST.bed=nb;save();
+  const pt=$('#ptimes');if(pt)pt.innerHTML=demoTimes().map(t=>`<button data-act="time" data-v="${t[1]}" aria-pressed="${ST.now===t[1]}">${t[0]}</button>`).join('')};
+ cols.forEach(c=>{const n=+c.dataset.n,it=c.querySelectorAll('b'),rh=it[0].offsetHeight||40,mid=Math.floor(TWN/2)*n,lab=c.getAttribute('aria-label');let tm=0,raf=0,drag=false;
+  const paint=()=>{raf=0;const ci=c.scrollTop/rh,i0=Math.max(0,Math.floor(ci)-4),i1=Math.min(it.length-1,Math.ceil(ci)+4);
+   for(let i=i0;i<=i1;i++){const d=Math.max(-3,Math.min(3,i-ci));it[i].style.transform=`perspective(500px) rotateX(${-d*22}deg) scale(${1-Math.abs(d)*.04})`;it[i].style.opacity=Math.max(.2,1-Math.abs(d)*.3)}};
+  const val=()=>((Math.round(c.scrollTop/rh)%n)+n)%n;
+  const live=()=>{const v=val();if(v===+c.dataset.v)return;c.dataset.v=v;c.setAttribute('aria-valuenow',v);c.setAttribute('aria-valuetext',v+' '+lab);try{navigator.vibrate&&navigator.vibrate(4)}catch(_){}};
+  const settle=()=>{if(drag)return;const i=Math.round(c.scrollTop/rh);if(Math.abs(c.scrollTop-i*rh)>1){c.scrollTo({top:i*rh,behavior:'smooth'});return}
+   const want=(mid+val())*rh;if(Math.abs(c.scrollTop-want)>1){c.scrollTop=want;paint()}live();commit()};
+  c.scrollTop=(mid+ +c.dataset.v)*rh;paint();
+  c.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(paint);live();clearTimeout(tm);tm=setTimeout(settle,160)},{passive:true});
+  c.addEventListener('click',e=>{const r=e.target.closest('b');if(!r||c.dataset.dragged)return;c.scrollTo({top:Math.round((r.offsetTop-2*rh)/rh)*rh,behavior:'smooth'})});
+  c.addEventListener('keydown',e=>{const k=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;if(!k)return;e.preventDefault();c.scrollTo({top:(Math.round(c.scrollTop/rh)+k)*rh,behavior:'smooth'})});
+  /* mouse: drag the column like a finger (touch scrolls it natively); a click without moving brings that row to the middle */
+  c.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;const y0=e.clientY,s0=c.scrollTop,r0=e.target.closest('b');let moved=false;drag=true;c.classList.add('drag');try{c.setPointerCapture(e.pointerId)}catch(_){}
+   const mv=ev=>{const dy=ev.clientY-y0;if(Math.abs(dy)>3)moved=true;if(moved)c.scrollTop=s0-dy};
+   const up=()=>{c.removeEventListener('pointermove',mv);c.removeEventListener('pointerup',up);c.removeEventListener('pointercancel',up);drag=false;c.classList.remove('drag');
+    c.dataset.dragged='1';setTimeout(()=>{delete c.dataset.dragged},0);
+    c.scrollTo({top:(!moved&&r0?Math.round((r0.offsetTop-2*rh)/rh):Math.round(c.scrollTop/rh))*rh,behavior:'smooth'});clearTimeout(tm);tm=setTimeout(settle,220)};
+   c.addEventListener('pointermove',mv);c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)})})}
 function vSettings(){const seg=(k,vals,lab)=>`<div class="seg" role="group">${vals.map((v,i)=>`<button data-act="seg" data-k="${k}" data-v="${v}" aria-pressed="${ST[k]==v}">${lab[i]}</button>`).join('')}</div>`;
  const sw=(k,l)=>`<button class="row sw" role="switch" data-act="sw" data-k="${k}" aria-checked="${ST[k]}"><span>${l}</span><span class="tr"></span></button>`;
  return `<div class="steph"><button class="back" data-go="today">‹ 今天</button></div><h1 class="lt">設定</h1>
  <div class="sec"><h2>提醒</h2><div class="card"><p class="hd">提醒方式</p>${seg('way',['app','sms','both'],['通知','簡訊','兩個都要'])}
   <p class="hd">沒空時，多久後再提醒</p>${seg('snooze',[5,10,30],['5 分','10 分','30 分'])}
   <p class="hd">閉眼休息多久</p>${seg('rest',[30,60,120],['30 秒','60 秒','120 秒'])}<p class="sub">休息時間請照醫師指示設定。</p></div></div>
- <div class="sec"><h2>護眼罩</h2><div class="card"><p class="hd">睡覺時間（這時候提醒戴護眼罩）</p>${seg('bed',[1200,1230,1260,1290,1320],['20:00','20:30','21:00','21:30','22:00'])}<p class="sub">時間到，今天頁的點藥卡片下方會出現「該戴護眼罩了」。可以直接記錄，也可以看 4 步示範再戴。</p></div></div>
+ <div class="sec"><h2>護眼罩</h2><div class="card"><p class="hd">睡前提醒</p>${twheel()}</div></div>
  <div class="sec"><h2>外觀</h2><div class="card">${seg('theme',['auto','light','dark'],['跟手機','淺色','深色'])}<p class="sub">展示時可以直接切換淺色和深色。</p></div></div>
  <div class="sec"><h2>聲音與顯示</h2><div class="list">${sw('voice','語音朗讀')}${sw('big','字更大')}${sw('calm','減少動態效果')}</div>
   <p class="foot">「字更大」模擬 iPhone 的更大字級（內文 28 pt）。「減少動態效果」也會跟著手機設定。</p></div>
@@ -912,7 +968,7 @@ function render(keepScroll){const sc=S.scr,flow=!TABS.some(t=>t[0]===sc);const o
  const cs=app.querySelector('#calsc');if(cs){const ms=[...cs.querySelectorAll('.mon')],pg=[...app.querySelectorAll('.cal-pg i')];
   const set=()=>{const k=Math.min(ms.length-1,Math.max(0,Math.round(cs.scrollTop/cs.clientHeight)));ms.forEach((m,j)=>m.classList.toggle('act',j===k));pg.forEach((p,j)=>p.classList.toggle('on',j===k))};
   cs.scrollTop=S.calY!=null?S.calY:ms[ms.length-1].offsetTop;set();cs.addEventListener('scroll',()=>{S.calY=cs.scrollTop;set()},{passive:true})}
- if(sc==='step-'+REST)startRest();}
+ if(sc==='step-'+REST)startRest();twInit();}
 app.addEventListener('scroll',e=>{const s=e.target;if(!s.classList||!s.classList.contains('scr'))return;nav.classList.toggle('on',s.scrollTop>44&&!!TITLE[S.scr])},true);
 function go(sc,talk){clearInterval(S.timer);S.scr=sc;if(sc==='log'){S.sel=null;S.calY=null;S.wk=0}render();try{history.replaceState(null,'','#'+sc)}catch(e){}if(talk)speakFor()}
 function speakFor(){const sc=S.scr,n=cur();if(sc==='alert')say(`該點藥了。${CAP[n.d][0]}，${n.d}，右眼一滴。`);

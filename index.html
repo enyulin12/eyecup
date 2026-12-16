@@ -11,6 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>愛舒 EYEASE App 原型（護眼罩版）</title>
+<script>/* 12/16: launch animation is skipped for poster screenshots (?shot=1) and ?nosplash=1 */if(/[?&](shot|nosplash)=/.test(location.search))document.documentElement.classList.add('nosp')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&display=swap">
 <style>
@@ -137,6 +138,7 @@ h1,h2,h3,p{margin:0}
 .nb,.kv>*{white-space:nowrap}.kv{flex-wrap:wrap;column-gap:12px}.sw>span:first-child{text-wrap:balance}.chead{flex-wrap:wrap;row-gap:4px}.big .jrow p{white-space:normal}
 .big .seg{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}.big .tbar{flex-wrap:wrap;row-gap:8px}
 /* step pages: instruction text centred under the picture */.stx{text-align:center;padding:4px 8px 0}.stx p{margin-top:8px}
+/* ?shot=1: poster screenshots hide the demo-only controls */.shot .tbar .chip,.shot .tbar .dseg,.shot .demo{visibility:hidden}.shot .demo{display:none}
 .nw{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jrow p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .jrow{grid-column:1/-1;width:100%;box-sizing:border-box}.jrow button{margin-left:auto}
 .jrow{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
@@ -460,6 +462,38 @@ h1,h2,h3,p{margin:0}
 .panel h2{font-size:15px;font-weight:600;color:light-dark(#000,#fff)}
 .jump{display:flex;flex-wrap:wrap;gap:8px}.jump button{min-height:44px;padding:0 14px;border-radius:22px;background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.12));font-size:15px;font-weight:600}
 .jump button[aria-pressed=true]{background:light-dark(#000,#fff);color:light-dark(#fff,#000)}
+/* ---------- 12/16 v2 launch animation: the brand film's hug, shortened for an app start. The logo pictures are the original logo,
+   split into its five parts (two people, two heads, the eye). Ground = page colour; the only UI colour is the 照護藍 loading line. ---------- */
+#splash{position:absolute;inset:0;z-index:9;background:var(--bg);overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#splash[hidden],.nosp #splash{display:none}
+#splash .sp-lk{position:absolute;inset:0;visibility:hidden}#splash .sp-lk.go{visibility:visible}
+#splash .sp-ic{position:absolute;left:0;top:0;width:150px;aspect-ratio:888/782;transform-origin:0 0}
+#splash .sq,#splash .fig{position:absolute;inset:0}
+/* dark mode: the logo parts carry their pale tints as transparency (they were cut from white), so on black they read dim.
+   A white copy of their own shape sits behind them at 60 %, so the pale ends look as they do on white paper, with no box around the logo */
+:root[data-theme=dark] #splash .sq{filter:drop-shadow(0 0 0 rgba(255,255,255,.6))}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #splash .sq{filter:drop-shadow(0 0 0 rgba(255,255,255,.6))}}
+#splash img{position:absolute;display:block;max-width:none;opacity:0;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#splash .sp-wd{position:absolute;left:0;top:0;transform-origin:0 0}
+#splash .sp-wd i{position:absolute;display:block;background:var(--ink);opacity:0;transform-origin:50% 100%;
+ -webkit-mask-image:url(splash/word.webp);mask-image:url(splash/word.webp);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+#splash .sp-ld{position:absolute;left:50%;width:88px;height:4px;margin-left:-44px;border-radius:2px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;opacity:0}
+#splash .sp-ld i{display:block;height:100%;border-radius:2px;background:var(--blue);transform-origin:0 50%;transform:scaleX(0)}
+/* the app rises in under the opening eye */
+.launch .scr>*{animation:lrise 720ms var(--dec) both}
+.launch .scr>:nth-child(3){animation-delay:50ms}.launch .scr>:nth-child(4){animation-delay:100ms}.launch .scr>:nth-child(5){animation-delay:150ms}.launch .scr>:nth-child(n+6){animation-delay:200ms}
+.launch #tabs{animation:ltabs 640ms var(--dec) 160ms both}
+@keyframes lrise{from{opacity:0;transform:translateY(22px) scale(.985)}}
+@keyframes ltabs{from{opacity:0;transform:translateX(-50%) translateY(24px)}}
+/* 12/16 愛舒操作示範影片: poster + one 照護藍 play button; the phone's own controls appear once it plays. Length tag = Liquid Glass (display only). */
+.vwrap{position:relative;aspect-ratio:16/9;background:#000 center/cover no-repeat}
+.vwrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.vwrap:not(.on) video{background:transparent}
+.vgo{position:absolute;inset:0;display:grid;place-items:center;width:100%}
+.vgo .vpl{width:64px;height:64px;margin:0;box-shadow:0 0 0 4px rgba(255,255,255,.9),0 10px 24px -6px rgba(0,40,80,.35);transition:transform 120ms var(--std)}
+.vgo:active .vpl{transform:scale(.94)}.vgo .vpl svg{width:28px;height:28px;margin-left:3px}
+.vlen{position:absolute;right:10px;bottom:10px;padding:3px 10px;border-radius:12px;font-size:13px;line-height:18px;font-weight:600;color:#000;pointer-events:none;
+ background:rgba(255,255,255,.72);backdrop-filter:blur(12px) saturate(1.6);-webkit-backdrop-filter:blur(12px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+.vwrap.on .vgo,.vwrap.on .vlen{display:none}
+.vtx{padding:12px 16px 16px;display:flex;flex-direction:column;gap:2px}
 @media(max-width:500px){
  body{background:var(--bg)}.wrap{padding:0;display:block}.panel{display:none}
  .stage{width:100vw;height:100dvh}.dev{position:fixed;inset:0;left:0;top:0;width:100vw;height:100dvh;transform:none;border-radius:0;box-shadow:none;
@@ -487,6 +521,11 @@ h1,h2,h3,p{margin:0}
    <main id="app"></main>
    <nav id="tabs" aria-label="主要頁面"></nav>
    <div id="toast" role="status" aria-live="polite"></div>
+   <div id="splash" aria-hidden="true">
+    <div class="sp-lk"><div class="sp-ic"><div class="sq"><div class="fig fb"><img class="pb" src="splash/blue.webp" alt=""><img class="hb" src="splash/beanB.webp" alt=""></div><div class="fig fo"><img class="po" src="splash/orange.webp" alt=""><img class="ho" src="splash/beanO.webp" alt=""></div><img class="pp" src="splash/pupil.webp" alt=""></div></div>
+     <div class="sp-wd"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="sp-ld"><i></i></div>
+   </div>
    <div class="hi"></div>
   </div>
  </div>
@@ -495,6 +534,8 @@ h1,h2,h3,p{margin:0}
   <p class="sub">可操作的原型。用手機打開就是 App，可以「加入主畫面」。畫面上的藥名、時間和紀錄都是示範資料。</p>
   <h2>外觀</h2>
   <div class="jump" id="pthm"><button data-act="theme" data-v="light">淺色</button><button data-act="theme" data-v="dark">深色</button></div>
+  <h2>開場動畫</h2>
+  <div class="jump"><button data-act="splash">重播開場動畫</button></div>
   <h2>示範時間：看一天裡畫面怎麼變</h2>
   <div class="jump" id="ptimes"></div>
   <h2>頁面</h2>
@@ -744,7 +785,7 @@ function vReport(){const ds=days(START,TODAY).filter(x=>x.r),tk=ds.reduce((a,x)=
  <p class="foot">這份報告由病人在 App 自己記錄，給醫師參考，不是醫療紀錄。</p>
  <div style="margin-top:auto;display:grid;gap:12px"><button class="btn pri" data-act="send">傳給醫院眼科</button></div>`}
 /* 護眼 videos. MYVID: put your own walkthrough video next to index.html and write its file name here, e.g. '愛舒操作示範.mp4' */
-const MYVID='';
+const MYVID='eyease_demo.mp4',MYPOSTER='eyease_demo_poster.jpg',MYLEN='1:01';/* 12/16: the design film's usage part (03 一天的使用情境 + 04 App), 720p, no sound */
 /* [title, source line, link]. Only the NUH page is a confirmed single video; the others open a YouTube search. Swap in specific video links when chosen. */
 const VIDEOS=[
  ['白內障術後怎麼點眼藥','新加坡國立大學醫院 · 藥師示範（英文）','https://nuh.com.sg/about-nuh/gallery/video/how-to-apply-eye-drops-after-cataract-surgery'],
@@ -760,7 +801,7 @@ function vCare(){const tips=[['不要揉眼睛，也不要壓眼睛','護眼罩�
  const visit=[['照醫院排的時間回診','通常是術後隔天、1 週、1 個月。'],['回診時帶著眼藥和這個 App 的紀錄','醫師可以看到你點藥的情況。'],['新眼鏡等醫師說度數穩定了再配','大約術後 1 個月。']];
  const li=a=>a.map((x,i)=>`<div class="row tip"><span class="n">${i+1}</span><div><p class="hd">${x[0]}</p>${x[1]?`<p class="sub">${x[1]}</p>`:''}</div></div>`).join('');
  return `${head('','護眼')}
- <div class="sec"><h2>愛舒操作示範影片</h2>${MYVID?`<div class="card vbox"><video controls playsinline preload="metadata" src="${MYVID}"></video></div>`
+ <div class="sec"><h2>愛舒操作示範影片</h2>${MYVID?`<div class="card vbox"><div class="vwrap" style="background-image:url(${MYPOSTER})"><video id="myv" playsinline preload="metadata" poster="${MYPOSTER}" src="${MYVID}"></video><button class="vgo" data-act="vplay" aria-label="播放愛舒操作示範影片"><span class="vpl">${IC.play}</span></button><span class="vlen">${MYLEN}</span></div><div class="vtx"><p class="hd">一天怎麼用：點藥、戴罩、側睡、起床取下</p><p class="sub">使用情境與 App 操作 · 約 1 分鐘 · 沒有聲音</p></div></div>`
   :`<div class="card vbox"><div class="vph"><span class="vpl">${IC.play}</span><p class="hd">影片準備中</p><p class="sub">這裡會放愛舒 App 與護眼罩的操作示範</p></div></div>`}</div>
  <div class="sec"><h2>眼睛照護影片</h2><div class="list">${VIDEOS.map(v=>`<a class="row vrow" href="${v[2]}" target="_blank" rel="noopener"><span class="vic">${IC.play}</span><div><p class="hd">${v[0]}</p><p class="sub">${v[1]}</p></div><span class="chev">›</span></a>`).join('')}</div>
   <p class="foot">影片在 YouTube 或醫院網站開啟。內容以你的醫師指示為準。</p></div>
@@ -814,7 +855,8 @@ function vSettings(){const seg=(k,vals,lab)=>`<div class="seg" role="group">${va
  <div class="sec"><h2>聲音與顯示</h2><div class="list">${sw('voice','語音朗讀')}${sw('big','字更大')}${sw('calm','減少動態效果')}</div>
   <p class="foot">「字更大」模擬 iPhone 的更大字級（內文 28 pt）。「減少動態效果」也會跟著手機設定。</p></div>
  <div class="sec"><h2>醫師</h2><div class="list">${sw('sync','同步給醫師')}</div><p class="foot">開啟後，點藥紀錄和眼睛舒適程度會同步到醫院眼科（示範，沒有真的傳送）。</p></div>
- <div class="sec"><h2>示範</h2><div class="list"><button class="row" data-go="alert">跳出點藥提醒<span class="chev">›</span></button><button class="row" data-go="walert">跳出戴護眼罩提醒<span class="chev">›</span></button><button class="row" data-act="reset">重設示範資料<span class="chev">›</span></button></div></div>`}
+ <div class="sec"><h2>使用說明</h2><div class="list"><button class="row" data-go="care">看愛舒操作示範影片<span class="chev">›</span></button></div></div>
+ <div class="sec"><h2>示範</h2><div class="list"><button class="row" data-act="splash">重播開場動畫<span class="chev">›</span></button><button class="row" data-go="alert">跳出點藥提醒<span class="chev">›</span></button><button class="row" data-go="walert">跳出戴護眼罩提醒<span class="chev">›</span></button><button class="row" data-act="reset">重設示範資料<span class="chev">›</span></button></div></div>`}
 function vWAlert(){
  return `<p class="hd" style="font-size:var(--fs-s)">睡前提醒 · ${fm(bed())}</p><h1 class="lt">該戴護眼罩了</h1>
  <div class="card"><div class="ill" style="height:190px;border-radius:10px"><svg viewBox="0 0 300 200" aria-hidden="true">${ill('w1')}</svg></div>
@@ -913,7 +955,11 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
  else if(a==='reset'){ST=fresh();save();S.scr='today';render();toast('示範資料已重設')}
  else if(a==='seg'){const v=b.dataset.v;ST[b.dataset.k]=isNaN(v)?v:+v;save();applyTheme();render(true)}
  else if(a==='theme'){ST.theme=b.dataset.v;save();applyTheme();render(true)}
- else if(a==='sw'){ST[b.dataset.k]=!ST[b.dataset.k];save();render(true)}});
+ else if(a==='sw'){ST[b.dataset.k]=!ST[b.dataset.k];save();render(true)}
+ else if(a==='splash'){if(SPL)SPL.play()}
+ else if(a==='vplay'){const v=$('#myv');if(!v)return;v.closest('.vwrap').classList.add('on');v.controls=true;v.play().catch(()=>{})}});
+/* demo video finished: back to the poster-style play button */
+app.addEventListener('ended',e=>{const v=e.target;if(v.id!=='myv')return;v.controls=false;v.closest('.vwrap').classList.remove('on');try{v.currentTime=0}catch(_){}},true);
 /* eye-comfort slider: press anywhere on the track or drag the knob; it snaps to the 5 levels while moving (small buzz on phones that
    support it) and saves when the finger lifts. A vertical scroll that starts on it is cancelled by the browser → nothing is saved.
    Arrow keys / Home / End for keyboard and screen-reader users. */
@@ -977,14 +1023,136 @@ void main(){vec2 uv=gl_FragCoord.xy/R;uv.y=1.-uv.y;vec2 p=vec2(uv.x*R.x/R.y,uv.y
  return{sync(d,c){dark=d;calm=c;draw(calm?14:(performance.now()-t0)/1000);kick()}}})();
 if(WC)dev.classList.add('gl');
 const reduceMo=matchMedia('(prefers-reduced-motion: reduce)');
+/* ---------- 12/16 v2 launch animation ----------
+   The brand film in about 2.4 s: the two people pop up, hop together and hug (their arms sweep round the eye), the eye is squeezed
+   out and blinks, then the mark slides left and 愛舒 EYEASE pops in beside it (the standard lockup) while a thin 照護藍 line loads.
+   Then the eye "opens": a soft round window grows from the pupil and the Today screen rises in under it (about 0.7 s).
+   Tap to skip. 減少動態效果 / reduce motion: the still lockup, then a short fade. ?splash=1.2 (or __app.splash(1.2)) freezes the picture at 1.2 s. */
+const SPL=(()=>{const sp=$('#splash');if(!sp)return null;
+ if(document.documentElement.classList.contains('nosp')){sp.remove();return null}
+ /* logo parts, in pixels of the original logo: [left, top, width, height] inside the whole mark (888 x 782); PC = centre of the eye */
+ const MW=888,MH=782,PC=[495.5,494],P={pb:[0,246,738,536],po:[276,254,612,520],hb:[113,0,312,213],ho:[640,137,228,165],pp:[380,382,231,224]};
+ /* wordmark pieces 愛 舒 E Y E A S E inside the wordmark picture (1141 x 698) */
+ const WW=1141,WH=698,WP=[[1,-1,504,527],[609,-1,532,527],[25,593,71,106],[210,593,88,106],[413,593,71,106],[599,593,98,106],[812,593,80,106],[1013,593,71,106]];
+ const q=c=>sp.querySelector(c),lk=q('.sp-lk'),ic=q('.sp-ic'),sq=q('.sq'),wd=q('.sp-wd'),ld=q('.sp-ld'),fill=ld.firstElementChild;
+ const fb=q('.fb'),fo=q('.fo'),pb=q('.pb'),po=q('.po'),hb=q('.hb'),ho=q('.ho'),pp=q('.pp'),pcs=[...wd.children];
+ const pc=(v,t)=>(v/t*100).toFixed(3)+'%';
+ [[pb,'pb'],[po,'po'],[hb,'hb'],[ho,'ho'],[pp,'pp']].forEach(([el,k])=>{const [x,y,w,h]=P[k];Object.assign(el.style,{left:pc(x,MW),top:pc(y,MH),width:pc(w,MW),height:pc(h,MH)})});
+ fb.style.transformOrigin=pc(369,MW)+' 100%';fo.style.transformOrigin=pc(582,MW)+' '+pc(774,MH);sq.style.transformOrigin=pc(PC[0],MW)+' '+pc(PC[1],MH);
+ hb.style.transformOrigin=ho.style.transformOrigin='50% 100%';
+ /* where the eye centre sits inside each body picture: the arms are revealed by a cone turning round it */
+ const BAT=pc(PC[0]-P.pb[0],P.pb[2])+' '+pc(PC[1]-P.pb[1],P.pb[3]),OAT=pc(PC[0]-P.po[0],P.po[2])+' '+pc(PC[1]-P.po[1],P.po[3]);
+ /* sizes in points: the mark starts 150 pt wide; in the standard lockup the mark body is 78 pt tall and 愛舒 EYEASE is 0.594 of that,
+    1.31 x to the right and 0.064 x lower (measured on the brand film's last frame) */
+ const ICW=150,ICH=ICW*MH/MW,f=ICW/MW,HIB=78,KF=HIB/(769*f),SW=HIB*.5937/688;
+ const CL=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),LR=(a,b,p)=>a+(b-a)*p,SG=(t,a,b)=>CL((t-a)/(b-a));
+ const eO=p=>1-Math.pow(1-p,3),eIO=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,eS=p=>-(Math.cos(Math.PI*p)-1)/2,eBk=p=>1+1.9*Math.pow(p-1,3)+.9*Math.pow(p-1,2);
+ const spring=(t,w,z)=>{if(t<=0)return 0;const wd=w*Math.sqrt(1-z*z);return 1-Math.exp(-z*w*t)*(Math.cos(wd*t)+(z*w/wd)*Math.sin(wd*t))};
+ const wob=(t,fr,d)=>t<=0?0:Math.exp(-d*t)*Math.cos(fr*t);
+ const n2=v=>v.toFixed(2),n4=v=>v.toFixed(4);
+ const mask=(el,v)=>{el.style.webkitMaskImage=v;el.style.maskImage=v};
+ let W=402,H=874,X0=0,Y0=0,X1=0,Y1=0,EX=0,EY=0,RM=900,cam=[0,0,1];
+ function layout(){W=sp.clientWidth||402;H=sp.clientHeight||874;const cy=Math.round(H*.45),ibx=W/2-48.2,iby=cy-2.5;
+  X0=W/2-ICW/2;Y0=cy-ICH/2;X1=ibx-442*f*KF;Y1=iby-391.5*f*KF;
+  Object.assign(wd.style,{width:n2(WW*SW)+'px',height:n2(WH*SW)+'px',transform:`translate(${n2(ibx+1.3115*HIB-WW*SW/2)}px,${n2(iby+.0644*HIB-WH*SW/2)}px)`});
+  pcs.forEach((p,i)=>{const [x,y,w,h]=WP[i],ms=`${n2(WW*SW)}px ${n2(WH*SW)}px`,mp=`${n2(-x*SW)}px ${n2(-y*SW)}px`;
+   Object.assign(p.style,{left:n2(x*SW)+'px',top:n2(y*SW)+'px',width:n2(w*SW)+'px',height:n2(h*SW)+'px',webkitMaskSize:ms,maskSize:ms,webkitMaskPosition:mp,maskPosition:mp})});
+  ld.style.top=(cy+96)+'px'}
+ function blinkY(t){if(t<1.52)return 1;if(t<1.59)return LR(1,.08,eO(SG(t,1.52,1.59)));if(t<1.63)return .08;return .08+.92*eBk(SG(t,1.63,1.84))}
+ const FIG=[{g:fb,b:pb,h:hb,dir:-1,t0:.05,lag:0},{g:fo,b:po,h:ho,dir:1,t0:.2,lag:.05}];
+ /* one picture of the animation at time t (seconds); everything is computed from t, so it can be frozen or skipped at any point */
+ function frame(t){
+  /* hug: a squeeze round the eye with a little tremble, then let go with a wobble */
+  const sqz=t<1.12?eO(SG(t,.9,1.02)):wob(t-1.12,15,5.5),tr=(t>.96&&t<1.12)?.008*Math.sin(2*Math.PI*11*t):0;
+  sq.style.transform=`scale(${n4(1-.1*sqz+tr)},${n4(1+.045*sqz-tr*.5)})`;
+  for(const F of FIG){const te=t-F.t0;
+   F.b.style.opacity=te>0?n4(CL(te/.06)):0;F.h.style.opacity=n4(CL((te-.08)/.06));if(te<=0)continue;
+   /* pop up from below and land with a squish, one hop toward each other, then close the gap */
+   const up=spring(te,13,.42);let dy=330*(1-up),kx=1,ky=1,dist=200;
+   if(te>.26){const a=wob(te-.26,18,6);ky*=1-.13*a;kx*=1+.09*a}
+   const a0=.36+F.lag,b0=.62+F.lag;
+   if(t>=a0){const p=SG(t,a0,b0);dist=LR(200,70,eS(p));
+    if(t<b0){dy-=55*4*p*(1-p);const c2=Math.cos(p*Math.PI)**2;ky*=1+.06*c2;kx*=1-.04*c2}else{const w2=wob(t-b0,18,7);ky*=1-.1*w2;kx*=1+.07*w2}}
+   dist=LR(dist,0,eO(SG(t,.64+F.lag,.9+F.lag)));
+   const r=F.dir*.14*(1-eO(SG(t,.55,.95)))+F.dir*.3*(1-up);
+   F.g.style.transform=`translate(${n2(F.dir*dist*f)}px,${n2(dy*f)}px) rotate(${n4(r)}rad) scale(${n4(kx)},${n4(ky)})`;
+   /* head: pops a beat later, waves hello, presses in during the hug, nods with the blink */
+   const hp=spring(te-.08,15,.35),wt=te-.3,wig=wt>0?Math.sin(2*Math.PI*2.6*wt)*Math.exp(-3.2*wt)*.28:0,nod=Math.sin(Math.PI*SG(t,1.5,1.8));
+   F.h.style.transform=`translate(${n2(-F.dir*22*sqz*f)}px,${n2(-10*nod*f)}px) rotate(${n4(-F.dir*(wig+.2*sqz))}rad) scale(${n4(hp*(1+.05*sqz))},${n4(hp*(1-.06*sqz))})`;
+  }
+  /* arms: blue grows from its shoulder (318°, under its head) anticlockwise round the bottom; orange grows both ways from its shoulder (43°) */
+  if(t<1.08){const FE=16,gb=LR(.12,1,eO(SG(t,.3,.98))),gf=.08+.92*eO(SG(t,.38,1)),gk=.08+.92*eO(SG(t,.46,1.06));
+   const a0=318-gb*245,len=gb*245+70,o0=43-gk*126,ol=gk*126+gf*128;
+   mask(pb,`conic-gradient(from ${n2(a0-FE)}deg at ${BAT},transparent 0deg,#000 ${FE}deg,#000 ${n2(len+FE)}deg,transparent ${n2(len+FE)}deg)`);
+   mask(po,`conic-gradient(from ${n2(o0-FE)}deg at ${OAT},transparent 0deg,#000 ${FE}deg,#000 ${n2(ol+FE)}deg,transparent ${n2(ol+2*FE)}deg)`)}
+  else{mask(pb,'none');mask(po,'none')}
+  /* the eye is squeezed out (tall, then round) and blinks */
+  const tp=t-1.1;
+  if(tp<=0)pp.style.opacity=0;
+  else{const k=spring(tp,16,.36),w=wob(tp,18,6),by=blinkY(t);pp.style.opacity=n4(CL(tp/.05));
+   pp.style.transform=`translateY(${n2(45*(1-spring(tp,14,.55))*f)}px) scale(${n4(k*(1-.3*w)*(1+.08*(1-by)))},${n4(k*(1+.3*w)*by)})`}
+  /* camera: the mark slides left and settles into the standard lockup */
+  const pz=eIO(SG(t,1.5,1.98));cam=[LR(X0,X1,pz),LR(Y0,Y1,pz),LR(1,KF,pz)];
+  ic.style.transform=`translate(${n2(cam[0])}px,${n2(cam[1])}px) scale(${n4(cam[2])})`;
+  /* 愛 舒 E Y E A S E pop in one after another */
+  pcs.forEach((p,i)=>{const tt=t-(1.64+i*.04),s=spring(tt,17,.5);p.style.opacity=n4(CL(tt/.08));
+   p.style.transform=`translateY(${n2((1-s)*(i<2?16:10))}px) scale(${n4(.55+.45*s)})`});
+ }
+ let t0=0,raf=0,rv=-1,ready=false,hold=null,calm=false,lt=0,run=0,first=true,tin=0;
+ function loader(t,rt){const show=eO(SG(t,.3,.6))*(rt>=0?1-eO(SG(t,rt,rt+.2)):1);ld.style.opacity=n4(show);
+  fill.style.transform=`scaleX(${n4(Math.min(ready?1:.9,calm?eO(SG(t,.2,.7)):eIO(SG(t,.3,2.3))))})`}
+ function openEye(t){rv=t;if(calm)return;
+  EX=cam[0]+PC[0]*f*cam[2];EY=cam[1]+PC[1]*f*cam[2];RM=Math.hypot(Math.max(EX,W-EX),Math.max(EY,H-EY))+80;lk.style.transformOrigin=`${n2(EX)}px ${n2(EY)}px`;
+  dev.classList.add('launch');render();clearTimeout(lt);if(hold==null)lt=setTimeout(()=>dev.classList.remove('launch'),1300)}
+ /* the Today screen's own rise-in (CSS lrise / ltabs); a frozen picture freezes it too */
+ const lan=()=>dev.getAnimations?dev.getAnimations({subtree:true}).filter(a=>/^l(rise|tabs)$/.test(a.animationName||'')):[];
+ /* paint time t; true when the eye has fully opened */
+ function paint(t){frame(calm?3:(rv>=0?Math.min(t,Math.max(rv,2.9)):t));loader(t,rv);
+  /* the short version (2nd open of the day) starts at 1.32 s: the finished mark settles in with a small spring instead of appearing at once */
+  if(rv<0&&tin>0){lk.style.opacity=n4(eO(SG(t,tin,tin+.22)));lk.style.transform=`scale(${n4(.9+.1*spring(t-tin,15,.6))})`}
+  if(rv<0)return false;
+  const p=SG(t,rv,rv+(calm?.3:.68));
+  if(calm)sp.style.opacity=n4(1-p);
+  else{const R=RM*eIO(p),k=eO(SG(t,rv,rv+.38));
+   mask(sp,`radial-gradient(circle at ${n2(EX)}px ${n2(EY)}px,transparent ${n2(R)}px,#000 ${n2(R+26+R*.12)}px)`);
+   lk.style.opacity=n4(1-k);lk.style.transform=`scale(${n4(1+.08*k)})`}
+  return p>=1}
+ function tick(now){const t=(now-t0)/1000;
+  if(hold!=null){if(hold>=2.42&&rv<0){frame(2.42);openEye(2.42)}paint(hold);
+   if(rv>=0&&!calm)lan().forEach(a=>{a.pause();a.currentTime=Math.max(0,(hold-rv)*1000)});return}
+  if(rv<0&&ready&&t>=(calm?.9:2.42))openEye(t);
+  if(paint(t)){sp.hidden=true;mask(sp,'');return}
+  raf=requestAnimationFrame(tick)}
+ /* wait (at most 1.5 s) for the five logo pictures and the wordmark; the app counts as "ready" when its fonts are in (at most 1.8 s) */
+ const wimg=new Image();wimg.src='splash/word.webp';
+ const dec=i=>i.decode?i.decode().catch(()=>{}):Promise.resolve();
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ /* play('auto') at app start: the whole story once a day; later the same day it starts at the blink (about 1.6 s in all), so an elder
+    who opens the app many times is not kept waiting. play() = the whole story (replay buttons); play(1.2) = frozen picture. */
+ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+ function play(at){cancelAnimationFrame(raf);const my=++run;
+  const u=first?new URLSearchParams(location.search).get('splash'):null;first=false;
+  hold=typeof at==='number'?at:(u!=null&&u!==''&&!isNaN(+u)?+u:null);
+  rv=-1;ready=false;calm=ST.calm||reduceMo.matches;tin=0;
+  if(at==='auto'&&hold==null&&!calm){let seen='';try{seen=localStorage.getItem('eyecup-splash')||'';localStorage.setItem('eyecup-splash',today())}catch(e){}
+   if(seen===today())tin=1.32}
+  const skip=tin;
+  sp.hidden=false;sp.style.opacity='';mask(sp,'');lk.style.opacity='';lk.style.transform='';lk.classList.remove('go');layout();
+  Promise.race([Promise.all([pb,po,hb,ho,pp,wimg].map(dec)),wait(1500)]).then(()=>{if(my!==run)return;lk.classList.add('go');t0=performance.now()-skip*1e3;raf=requestAnimationFrame(tick)});
+  Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),wait(1800)]).then(()=>{if(my===run)ready=true})}
+ /* tap = skip: the eye opens from wherever the animation is */
+ sp.addEventListener('pointerdown',()=>{if(hold!=null){hold=null;ready=true;lan().forEach(a=>a.finish());clearTimeout(lt);lt=setTimeout(()=>dev.classList.remove('launch'),1300);
+   t0=performance.now()-2.42e3;raf=requestAnimationFrame(tick);return}
+  if(rv<0){ready=true;openEye((performance.now()-t0)/1000)}});
+ return{play}})();
 /* test hook (used to check layout on every screen) */
-window.__app={get ST(){return ST},S,go,DOSE};
+window.__app={get ST(){return ST},S,go,DOSE,splash:t=>SPL&&SPL.play(t)};
 $('#ptimes').innerHTML=demoTimes().map(t=>`<button data-act="time" data-v="${t[1]}">${t[0]}</button>`).join('');
 function fit(){const s=innerWidth<=500?1:Math.min(1,(innerHeight-48)/894,(innerWidth-48)/422);document.documentElement.style.setProperty('--s',s)}
 addEventListener('resize',fit);fit();
 const h=location.hash.slice(1),ok=['today','log','care','family','settings','report','alert','walert','done','step-1','step-2','step-3','step-4','step-5','wear-1','wear-2','wear-3','wear-4'];
-{if(ST.bed==null)ST.bed=1290;const q=new URLSearchParams(location.search);if(q.get('t'))ST.now=+q.get('t');if(q.get('theme'))ST.theme=q.get('theme');if(q.get('worn'))ST.worn=q.get('worn')==='1';if(q.get('n')){ST.taken={};DOSE.slice(0,+q.get('n')).forEach(x=>ST.taken[x.t]=true)}}
-S.scr=ok.includes(h)?h:'today';applyTheme();render();
+{if(ST.bed==null)ST.bed=1290;const q=new URLSearchParams(location.search);if(q.get('t'))ST.now=+q.get('t');if(q.get('theme'))ST.theme=q.get('theme');if(q.get('worn'))ST.worn=q.get('worn')==='1';if(q.get('shot'))document.documentElement.classList.add('shot');if(q.get('n')){ST.taken={};DOSE.slice(0,+q.get('n')).forEach(x=>ST.taken[x.t]=true)}}
+S.scr=ok.includes(h)?h:'today';applyTheme();render();if(SPL)SPL.play('auto');
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(ST.theme==='auto'){applyTheme();render(true)}});
 }
 </script>

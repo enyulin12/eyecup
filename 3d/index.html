@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#EEF2F5">
+<title>愛舒 SideRest 側睡護眼罩・3D 檢視</title>
+<link rel="icon" href="logo.png">
+<style>
+  :root{
+    --blue:#66B8DE; --orange:#ED8C3D; --ink:#14232B;
+    --label:rgba(20,35,43,.92); --sub:rgba(20,35,43,.55);
+    --top:64px; --dock:128px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+  body{
+    background:radial-gradient(130% 85% at 50% 40%, #FFFFFF 0%, #F2F5F7 50%, #E1E7EB 100%);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+    color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;
+  }
+  #c{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:none;outline:none;opacity:0;transition:opacity .6s}
+  #c.on{opacity:1}
+  .top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 16px) 20px 0;display:flex;align-items:center;gap:12px;pointer-events:none}
+  .top img{height:30px;width:auto;display:block}
+  .top .t{display:flex;flex-direction:column;gap:1px;padding-left:12px;border-left:1px solid rgba(20,35,43,.14)}
+  .top .t b{font-weight:600;font-size:15px;line-height:20px}
+  .top .t span{font-size:12px;line-height:16px;color:var(--sub)}
+  .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;align-items:center;gap:10px;width:min(calc(100vw - 32px),420px)}
+  .row{display:flex;gap:10px;align-items:center;justify-content:center;width:100%}
+  .hint{font-size:12px;line-height:16px;color:var(--sub);transition:opacity .6s}
+  .chip{appearance:none;border:0;font:inherit;font-size:13px;line-height:18px;padding:6px 12px;border-radius:999px;cursor:pointer;
+    background:rgba(255,255,255,.72);color:var(--label);box-shadow:0 1px 3px rgba(0,0,0,.08);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:inline-flex;gap:7px;align-items:center;touch-action:manipulation}
+  .chip i{width:9px;height:9px;border-radius:50%;background:var(--orange);transition:background .2s, box-shadow .2s}
+  .chip[aria-pressed="false"] i{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(20,35,43,.35)}
+  .seg{display:flex;width:100%;padding:3px;border-radius:14px;background:rgba(118,118,128,.14);
+    -webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
+  .seg button{flex:1;appearance:none;border:0;background:transparent;color:var(--label);font:inherit;font-size:13px;line-height:18px;
+    padding:8px 4px;border-radius:11px;cursor:pointer;touch-action:manipulation;transition:background .2s, box-shadow .2s}
+  .seg button[aria-pressed="true"]{background:#fff;font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.10),0 1px 1px rgba(0,0,0,.04)}
+  .msg{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font-size:13px;color:var(--sub);transition:opacity .3s}
+  .msg.off{opacity:0}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<canvas id="c" aria-label="SideRest 側睡護眼罩 3D 模型，可拖曳旋轉"></canvas>
+<header class="top"><img src="logo.png" alt="愛舒 EYEASE"><div class="t"><b>SideRest 側睡護眼罩</b><span>3D 模型</span></div></header>
+<div class="msg" id="msg">載入中…</div>
+<div class="dock">
+  <div class="row"><span class="hint" id="hint">拖曳旋轉・兩指縮放・點兩下回正</span></div>
+  <div class="row"><button class="chip" id="b30" aria-pressed="true"><i></i>30° 斜面</button></div>
+  <div class="seg" role="group" aria-label="版本">
+    <button data-k="wrap" aria-pressed="true">單眼・收起</button>
+    <button data-k="open" aria-pressed="false">單眼・展開</button>
+    <button data-k="both" aria-pressed="false">雙眼</button>
+  </div>
+</div>
+<noscript><div class="msg">需要開啟 JavaScript 才能看 3D 模型。</div></noscript>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/* Models exported from the SolidWorks files (v1.2), units in the files = metres. */
+const MODELS = {
+  wrap: { file: 'single_wrapped.glb' },
+  open: { file: 'single_open.glb' },
+  both: { file: 'double.glb' }
+};
+const INK = 0x22313A, ORANGE = 0xED8C3D;
+const $ = s => document.querySelector(s);
+const canvas = $('#c'), msg = $('#msg');
+const say = t => { msg.textContent = t; msg.classList.toggle('off', !t); };
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+} catch (e) { say('這個瀏覽器無法顯示 3D，請改用 Safari 或 Chrome。'); throw e; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(26, 1, 1, 8000);
+scene.add(camera);
+/* Lights ride with the camera, so each face keeps its own light or shade while the model turns. */
+scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xA9B6BE, 1.55));
+function dirLight(i, x, y, z) {
+  const l = new THREE.DirectionalLight(0xFFFFFF, i), t = new THREE.Object3D();
+  l.position.set(x, y, z); t.position.set(0, 0, -10); camera.add(l, t); l.target = t;
+}
+dirLight(1.9, -1.2, 1.5, 1.1);   // key: upper left
+dirLight(0.55, 1.5, 0.2, 0.7);   // fill: right
+dirLight(0.45, 0.3, 0.9, -1.5);  // rim: behind
+
+/* ---------- materials: plain shading, no render look ---------- */
+const surf = o => Object.assign({ polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }, o);
+const MAT = {
+  shell: new THREE.MeshPhongMaterial(surf({ color: 0x66B8DE, specular: 0x34444C, shininess: 40 })),   // PC shell
+  soft:  new THREE.MeshPhongMaterial(surf({ color: 0xEEF3F5, specular: 0x1A2024, shininess: 14 })),   // LSR silicone
+  strap: new THREE.MeshPhongMaterial(surf({ color: 0x737B81, specular: 0x0C0F11, shininess: 6 })),    // nylon strap
+  lens:  new THREE.ShaderMaterial({                                                                    // clear PC lens: edges show, centre stays clear
+    uniforms: { col: { value: new THREE.Color(0xCDE8F5) }, a0: { value: 0.07 }, a1: { value: 0.6 } },
+    vertexShader: `varying vec3 vN; varying vec3 vV;
+      void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform vec3 col; uniform float a0; uniform float a1; varying vec3 vN; varying vec3 vV;
+      void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(col, mix(a0, a1, pow(f, 1.8)));
+      #include <colorspace_fragment>
+      }`,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide
+  })
+};
+const RES = new THREE.Vector2(1, 1);
+const HULL = new THREE.ShaderMaterial({   // outline around the silhouette, constant width on screen
+  uniforms: { px: { value: 1.35 }, res: { value: RES }, col: { value: new THREE.Color(INK) } },
+  vertexShader: `uniform float px; uniform vec2 res;
+    void main(){ vec4 c = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      vec2 d = (projectionMatrix * vec4(normalize(normalMatrix * normal), 0.0)).xy; float l = length(d);
+      if (l > 1e-5) c.xy += d / l * px * 2.0 / res * c.w; gl_Position = c; }`,
+  fragmentShader: `uniform vec3 col; void main(){ gl_FragColor = vec4(col, 1.0);
+    #include <colorspace_fragment>
+    }`,
+  side: THREE.BackSide
+});
+const LINEMATS = [];
+const lineMat = o => { const m = new LineMaterial(o); LINEMATS.push(m); return m; };
+const EDGE = lineMat({ color: INK, linewidth: 1.05, transparent: true, opacity: 0.6, depthWrite: false });
+const LENS_EDGE = lineMat({ color: INK, linewidth: 1.0, transparent: true, opacity: 0.32, depthWrite: false });
+const DIM = lineMat({ color: ORANGE, linewidth: 2.0 });   // outline of the 30° face
+const SLOPE_FACE = new THREE.MeshPhongMaterial({ color: 0xF4BA8B, specular: 0x2E241C, shininess: 30,   // the 30° face, lit like the rest
+  polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 0 });
+
+/* SOLIDWORKS colours in the files tell the parts apart */
+function kindOf(c) {
+  if (Math.abs(c.r - 0.62) < 0.04 && Math.abs(c.b - 0.66) < 0.04) return 'strap';
+  if (c.r < 0.55) return 'shell';
+  if (c.r > 0.87) return 'lens';
+  return 'soft';
+}
+
+/* Lines only where two CAD faces meet at an angle (normals differ), not along smooth or tangent joins. */
+function featureEdges(g, deg) {
+  const p = g.attributes.position, nn = g.attributes.normal, ix = g.index, cnt = ix ? ix.count : p.count;
+  const q = v => Math.round(v * 1000);
+  const vk = new Array(p.count);
+  for (let i = 0; i < p.count; i++) vk[i] = q(p.getX(i)) + ',' + q(p.getY(i)) + ',' + q(p.getZ(i));
+  const cosT = Math.cos(deg * Math.PI / 180), map = new Map(), out = [];
+  const A = new THREE.Vector3(), B = new THREE.Vector3();
+  const push = (a, b) => out.push(p.getX(a), p.getY(a), p.getZ(a), p.getX(b), p.getY(b), p.getZ(b));
+  for (let t = 0; t < cnt; t += 3) {
+    const id = [ix ? ix.getX(t) : t, ix ? ix.getX(t + 1) : t + 1, ix ? ix.getX(t + 2) : t + 2];
+    for (let e = 0; e < 3; e++) {
+      const a = id[e], b = id[(e + 1) % 3], ka = vk[a], kb = vk[b];
+      if (ka === kb) continue;
+      const key = ka < kb ? ka + '|' + kb : kb + '|' + ka, rec = map.get(key);
+      if (!rec) { map.set(key, [a, b]); continue; }
+      map.delete(key);
+      const [a0, b0] = rec;
+      if ((a0 === a || a0 === b) && (b0 === a || b0 === b)) continue;      // same CAD face
+      const sa = vk[a0] === ka ? a0 : b0, sb = sa === a0 ? b0 : a0;
+      const d1 = A.fromBufferAttribute(nn, sa).dot(B.fromBufferAttribute(nn, a));
+      const d2 = A.fromBufferAttribute(nn, sb).dot(B.fromBufferAttribute(nn, b));
+      if ((d1 + d2) / 2 < cosT) push(a, b);
+    }
+  }
+  for (const [a, b] of map.values()) push(a, b);   // open borders, if any
+  return out;
+}
+
+/* ---------- the 30° slope: find it, outline it, dimension it ---------- */
+const SLOPE = { nx: 0.5, nz: Math.cos(Math.PI / 6) };   // face normal tilted 30° from the front
+function slopeTris(geos) {
+  const out = { R: [], L: [] }, n = new THREE.Vector3(), t = new THREE.Vector3();
+  for (const g of geos) {
+    const p = g.attributes.position, nn = g.attributes.normal, ix = g.index, cnt = ix ? ix.count : p.count;
+    for (let i = 0; i < cnt; i += 3) {
+      const a = ix ? ix.getX(i) : i, b = ix ? ix.getX(i + 1) : i + 1, c = ix ? ix.getX(i + 2) : i + 2;
+      n.fromBufferAttribute(nn, a).add(t.fromBufferAttribute(nn, b)).add(t.fromBufferAttribute(nn, c)).normalize();
+      if (![a, b, c].every(k => { t.fromBufferAttribute(nn, k);   // flat face only: every corner normal on the 30° direction
+        return Math.abs(Math.abs(t.x) - SLOPE.nx) < 0.004 && Math.abs(t.y) < 0.004 && Math.abs(t.z - SLOPE.nz) < 0.004; })) continue;
+      n.fromBufferAttribute(nn, a);
+      (n.x < 0 ? out.R : out.L).push(...[a, b, c].map(k => new THREE.Vector3().fromBufferAttribute(p, k)));
+    }
+  }
+  return out;
+}
+function outline(tris) {
+  const m = new Map(), key = v => Math.round(v.x * 200) + ',' + Math.round(v.y * 200) + ',' + Math.round(v.z * 200), out = [];
+  for (let i = 0; i < tris.length; i += 3) for (let e = 0; e < 3; e++) {
+    const a = tris[i + e], b = tris[i + (e + 1) % 3], ka = key(a), kb = key(b);
+    if (ka === kb) continue;
+    const k = ka < kb ? ka + '|' + kb : kb + '|' + ka, r = m.get(k);
+    if (r) r.n++; else m.set(k, { a, b, n: 1 });
+  }
+  for (const { a, b, n } of m.values()) if (n === 1) out.push(a.x, a.y, a.z, b.x, b.y, b.z);
+  return out;
+}
+function textSprite(txt) {   // fixed size on screen, so it stays readable at any zoom
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128;
+  const g = cv.getContext('2d');
+  g.font = '600 78px -apple-system, system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineJoin = 'round'; g.lineWidth = 18; g.strokeStyle = 'rgba(255,255,255,.94)'; g.strokeText(txt, 128, 68);
+  g.fillStyle = '#ED8C3D'; g.fillText(txt, 128, 68);
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false, depthWrite: false, sizeAttenuation: false }));
+  s.scale.set(0.044, 0.022, 1); s.renderOrder = 11; return s;
+}
+/* Angle dimension in the plane of the top edge: dashed = the front plane carried on, solid = the slope.
+   Drawn over the model, and faded out while the 30° face is turned away from the viewer. */
+function angleDim(tris, n) {
+  let ymax = -1e9, F = null, Bk = null;
+  for (const v of tris) { if (v.y > ymax) ymax = v.y; if (!F || v.z > F.z) F = v; if (!Bk || v.z < Bk.z) Bk = v; }
+  const y = ymax + 0.8, V = new THREE.Vector3(F.x, y, F.z);
+  const db = new THREE.Vector3(Bk.x - F.x, 0, Bk.z - F.z), L = db.length(); db.normalize();
+  const da = new THREE.Vector3(Math.sign(db.x), 0, 0), r = L * 0.78, solid = [], dash = [];
+  const at = (d, s) => V.clone().addScaledVector(d, s);
+  solid.push(...V.toArray(), ...at(db, L * 1.1).toArray());
+  dash.push(...V.toArray(), ...at(da, L * 1.1).toArray());
+  const a0 = Math.atan2(da.z, da.x), a1 = Math.atan2(db.z, db.x);
+  let d = a1 - a0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+  const pt = ang => new THREE.Vector3(V.x + Math.cos(ang) * r, y, V.z + Math.sin(ang) * r);
+  for (let i = 0; i < 32; i++) solid.push(...pt(a0 + d * i / 32).toArray(), ...pt(a0 + d * (i + 1) / 32).toArray());
+  const up = new THREE.Vector3(0, 1, 0);
+  for (const [ang, s] of [[a0, -Math.sign(d)], [a1, Math.sign(d)]]) {
+    const tip = pt(ang), tan = new THREE.Vector3(-Math.sin(ang), 0, Math.cos(ang)).multiplyScalar(s);
+    for (const w of [-1, 1]) solid.push(...tip.toArray(), ...tip.clone().add(tan.clone().negate().applyAxisAngle(up, w * 0.42).multiplyScalar(L * 0.1)).toArray());
+  }
+  const over = { transparent: true, depthTest: false, depthWrite: false }, dashOpt = { dashed: true, dashSize: 2.4, gapSize: 1.8 };
+  const g = new THREE.Group(), mats = [];
+  const add = (pos, o, order) => {   // a thin white halo under each orange line, so it reads over the orange face too
+    const m = lineMat({ ...o, ...over }); mats.push(m);
+    const l = new LineSegments2(new LineSegmentsGeometry().setPositions(pos), m); l.renderOrder = order;
+    if (o.dashed) l.computeLineDistances();
+    g.add(l);
+  };
+  add(solid, { color: 0xFFFFFF, linewidth: 4.6 }, 9);
+  add(dash, { color: 0xFFFFFF, linewidth: 4.0, ...dashOpt }, 9);
+  add(solid, { color: ORANGE, linewidth: 2.2 }, 10);
+  add(dash, { color: ORANGE, linewidth: 1.6, ...dashOpt }, 10);
+  const lab = textSprite('30°'); lab.position.copy(at(da.clone().add(db).normalize(), r + L * 0.36)); g.add(lab); mats.push(lab.material);
+  g.userData = { n, c: V.clone(), mats, peak: [0.9, 0.9, 1, 1, 1] };   // halos a touch softer
+  return g;
+}
+
+/* ---------- loading ---------- */
+const loader = new GLTFLoader();
+const cache = {};
+async function build(key) {
+  const gltf = await loader.loadAsync(MODELS[key].file);
+  gltf.scene.updateMatrixWorld(true);
+  const root = new THREE.Group(), dims = new THREE.Group(), shellGeos = [], lensGeos = [];
+  gltf.scene.traverse(o => {
+    if (!o.isMesh) return;
+    const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); g.scale(1000, 1000, 1000);   // to millimetres
+    if (!g.attributes.normal) g.computeVertexNormals();
+    const k = kindOf(o.material.color), mesh = new THREE.Mesh(g, MAT[k]);
+    mesh.userData.kind = k; root.add(mesh);
+    if (k === 'lens') { mesh.renderOrder = 1; lensGeos.push(g); }
+    else {
+      const hg = new THREE.BufferGeometry(); hg.setAttribute('position', g.attributes.position); if (g.index) hg.setIndex(g.index);
+      const mg = mergeVertices(hg, 1e-3); mg.computeVertexNormals();
+      root.add(new THREE.Mesh(mg, HULL));
+      if (k === 'shell') shellGeos.push(g);
+    }
+    const e = featureEdges(g, 14);
+    if (e.length) { const ls = new LineSegments2(new LineSegmentsGeometry().setPositions(e), k === 'lens' ? LENS_EDGE : EDGE); ls.renderOrder = 2; root.add(ls); }
+  });
+  const sh = slopeTris(shellGeos), anns = [];
+  for (const s of ['R', 'L']) {
+    if (sh[s].length < 3) continue;
+    const o = new LineSegments2(new LineSegmentsGeometry().setPositions(outline(sh[s])), DIM); o.renderOrder = 3; dims.add(o);
+    const tg = new THREE.BufferGeometry().setFromPoints(sh[s]); tg.computeVertexNormals(); dims.add(new THREE.Mesh(tg, SLOPE_FACE));
+    const a = angleDim(sh[s], new THREE.Vector3(s === 'R' ? -SLOPE.nx : SLOPE.nx, 0, SLOPE.nz)); anns.push(a); dims.add(a);
+  }
+  root.add(dims);
+  /* framing for a turntable: turn about the eye shield itself (not the strap), so it stays in the middle;
+     strap ends may touch the edge for a moment while it turns */
+  const core = new THREE.Box3(), v = new THREE.Vector3();
+  const parts = []; root.traverse(o => { if (o.userData.kind) parts.push(o); });
+  for (const o of parts) { o.geometry.computeBoundingBox(); if (o.userData.kind !== 'strap') core.union(o.geometry.boundingBox); }
+  const c = core.getCenter(new THREE.Vector3()); let rCore = 0, rAll = 0, hy = 0;
+  for (const o of parts) {
+    const p = o.geometry.attributes.position, isCore = o.userData.kind !== 'strap';
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i); const d = Math.hypot(v.x - c.x, v.z - c.z);
+      rAll = Math.max(rAll, d); if (isCore) rCore = Math.max(rCore, d); hy = Math.max(hy, Math.abs(v.y - c.y));
+    }
+  }
+  return { root, dims, anns, center: c, rxz: Math.max(rCore * 1.1, rAll * 0.82), hy: hy * 2 };
+}
+const get = key => cache[key] || (cache[key] = build(key));
+
+/* ---------- view ---------- */
+const controls = new OrbitControls(camera, canvas);
+Object.assign(controls, { enableDamping: true, dampingFactor: 0.08, enablePan: false, rotateSpeed: 0.9, zoomSpeed: 0.9, autoRotate: true, autoRotateSpeed: 2.4 });
+let cur = null, tween = null, resumeT = 0;
+const VIEW = { az: 18, el: 48 };    // degrees; from the front and above, so the 30° reads at first sight
+function home(m) {
+  const H = innerHeight, W = innerWidth, top = 64, dock = 128, vf = THREE.MathUtils.degToRad(camera.fov);
+  const tv = Math.tan(vf / 2) * Math.max(200, H - top - dock) / H, th = Math.tan(vf / 2) * W / H;
+  const az = THREE.MathUtils.degToRad(VIEW.az), el = THREE.MathUtils.degToRad(VIEW.el);
+  const halfH = m.hy / 2 * Math.cos(el) + m.rxz * Math.sin(el);
+  const dist = Math.max(m.rxz / th, halfH / tv) * 1.06;
+  const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+  controls.minDistance = dist * 0.3; controls.maxDistance = dist * 2.2;
+  return { t: m.center.clone(), p: m.center.clone().addScaledVector(dir, dist) };
+}
+function goHome(m, instant) {
+  const h = home(m);
+  if (instant) { controls.target.copy(h.t); camera.position.copy(h.p); controls.update(); return; }
+  tween = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone(), p1: h.p, q1: h.t };
+}
+function resize() {
+  const W = innerWidth, H = innerHeight;
+  renderer.setSize(W, H, false); camera.aspect = W / H;
+  camera.setViewOffset(W, H, 0, (128 - 64) / 2, W, H); camera.updateProjectionMatrix();
+  RES.set(W, H); for (const m of LINEMATS) m.resolution.set(W, H);
+}
+addEventListener('resize', resize); resize();
+
+let token = 0;
+async function show(key) {
+  const my = ++token;
+  for (const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed', String(b.dataset.k === key));
+  if (!cache[key]) say('載入中…');
+  let m;
+  try { m = await get(key); } catch (e) { if (my === token) say('模型載入失敗，請重新整理。'); return; }
+  if (my !== token) return;
+  if (cur) scene.remove(cur.root);
+  cur = m; scene.add(m.root); m.dims.visible = $('#b30').getAttribute('aria-pressed') === 'true';
+  goHome(m, !canvas.classList.contains('on'));
+  say(''); canvas.classList.add('on');
+}
+for (const b of document.querySelectorAll('.seg button')) b.addEventListener('click', () => show(b.dataset.k));
+$('#b30').addEventListener('click', e => {
+  const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+  e.currentTarget.setAttribute('aria-pressed', String(on)); if (cur) cur.dims.visible = on;
+});
+controls.addEventListener('start', () => { controls.autoRotate = false; tween = null; resumeT = 0; $('#hint').style.opacity = 0; });
+controls.addEventListener('end', () => { resumeT = performance.now() + 4000; });
+let lastTap = 0, downX = 0, downY = 0, downT = 0;   // double tap (phones) or double click: back to the first view
+canvas.addEventListener('pointerdown', e => { downX = e.clientX; downY = e.clientY; downT = performance.now(); });
+canvas.addEventListener('pointerup', e => {
+  const now = performance.now();
+  if (now - downT > 280 || Math.hypot(e.clientX - downX, e.clientY - downY) > 10) { lastTap = 0; return; }
+  if (now - lastTap < 350) { lastTap = 0; if (cur) { goHome(cur); setTimeout(() => { resumeT = performance.now() + 700; }, 0); } }
+  else lastTap = now;
+});
+
+const clock = new THREE.Clock(), TMP = new THREE.Vector3();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.1), now = performance.now();
+  if (resumeT && now > resumeT) { controls.autoRotate = true; resumeT = 0; }
+  if (tween) {
+    let k = Math.min(1, (now - tween.t0) / 650); k = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    camera.position.lerpVectors(tween.p0, tween.p1, k); controls.target.lerpVectors(tween.q0, tween.q1, k);
+    if (k >= 1) tween = null;
+  } else controls.update(dt);
+  if (cur && cur.dims.visible) for (const a of cur.anns) {
+    const u = a.userData, cd = TMP.copy(camera.position).sub(u.c).normalize();
+    const f = THREE.MathUtils.smoothstep(cd.dot(u.n), -0.1, 0.3) * THREE.MathUtils.smoothstep(cd.y, -0.02, 0.22);
+    u.mats.forEach((m, i) => { m.opacity = f * u.peak[i]; });
+    a.visible = f > 0.01;
+  }
+  renderer.render(scene, camera);
+});
+
+window.__v = { controls, camera, scene, VIEW, goHome: () => cur && goHome(cur, true), get cur() { return cur; } };   // for checks
+const first = new URLSearchParams(location.search).get('v');
+show(MODELS[first] ? first : 'wrap').then(() => setTimeout(() => { for (const k in MODELS) get(k); }, 600));
+</script>
+</body>
+</html>

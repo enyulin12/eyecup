@@ -719,13 +719,14 @@ async function build(who, ver) {
 scene.add(CAP);
 const controls = new OrbitControls(camera, canvas);
 Object.assign(controls, { enableDamping: true, dampingFactor: 0.08, enablePan: false, rotateSpeed: 0.9, zoomSpeed: 0.9 });
-let DIST = 900;
+let DIST = 900, SEC_K = 0.26;
 function resize() {
   const W = innerWidth, H = innerHeight; renderer.setSize(W, H, false); camera.aspect = W / H;
   const top = $('.note').getBoundingClientRect().bottom + 6, bot = H - $('.dock').getBoundingClientRect().top + 6, avail = Math.max(200, H - top - bot);
   camera.setViewOffset(W, H, 0, (bot - top) / 2, W, H); camera.updateProjectionMatrix(); RES.set(W, H);
   const t = Math.tan(camera.fov * D / 2), tv = t * avail / H, th = t * W / H;
   DIST = Math.max(126 / th, 140 / tv) + 90;
+  SEC_K = Math.max(30 / th, 38 / tv) * 1.15 / DIST;   // section view frames ±30 mm front-back × ±38 mm up-down around the eye, also on a narrow phone
   controls.minDistance = DIST * 0.2; controls.maxDistance = DIST * 2.2;
 }
 addEventListener('resize', resize); resize();
@@ -755,8 +756,8 @@ function frame(t) {
   c.velcro.visible = t >= c.s1; c.velcro.position.copy(c.velN).multiplyScalar(8 * (1 - v));
   if (!userCam && !controls.autoRotate) {
     const sec = section && !lookAt, single = c.ver === 'single';
-    const eR = c.head.eyes[0], tgt = sec ? secTgt.set(eR.x, eR.y - 4, eR.z - 10) : c.head.target;
-    const o = lookAt || (sec ? [SECTION_VIEW[0], SECTION_VIEW[1], 0.26] : null);
+    const eR = c.head.eyes[0], tgt = sec ? secTgt.set(eR.x, eR.y - 4, eR.z + 2) : c.head.target;
+    const o = lookAt || (sec ? [SECTION_VIEW[0], SECTION_VIEW[1], SEC_K] : null);
     camera.position.copy(o ? sph(o[0], o[1], DIST * (o[2] || 1), tgt) : sph(c.cam.az(t), c.cam.el(t), DIST, tgt)); camera.lookAt(tgt); controls.target.copy(tgt);
     if (!section && t > c.cam.end + 0.4 && fixedT === null) { controls.autoRotateSpeed = -1.6 * c.cam.dir; controls.autoRotate = true; }
   }
